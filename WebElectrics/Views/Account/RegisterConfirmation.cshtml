@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Xác nhận đăng ký";
+    var email = ViewData["Email"] as string ?? "email của bạn";
+}
+
+<section class="min-h-screen bg-gradient-to-b from-blue-50 via-white to-white py-20">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto bg-white border border-blue-100 rounded-3xl shadow-xl p-10 text-center">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-blue-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 12H8m0 0l4-4m-4 4 4 4m8-10.5v11a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5v-11A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">Hãy xác thực email của bạn</h1>
+            <p class="text-gray-600 leading-relaxed mb-6">
+                Chúng tôi đã gửi đường link kích hoạt đến <strong>@email</strong>. Vui lòng kiểm tra hộp thư (và cả mục Spam/Promotions) để hoàn tất đăng ký.
+            </p>
+            <div class="bg-blue-50 border border-blue-100 rounded-2xl px-6 py-4 text-left text-sm text-blue-700">
+                <p class="font-semibold mb-2">Chưa nhận được email?</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>Kiểm tra lại email đã nhập có chính xác không.</li>
+                    <li>Kiểm tra hộp thư Spam/Quảng cáo.</li>
+                    <li>Đợi vài phút, đôi khi email có thể đến hơi chậm.</li>
+                </ul>
+            </div>
+            <div class="mt-10">
+                <a asp-action="Login" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
+                    Quay về trang đăng nhập
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6l6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+

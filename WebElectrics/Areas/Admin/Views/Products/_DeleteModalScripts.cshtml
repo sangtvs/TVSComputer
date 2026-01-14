@@ -1,0 +1,52 @@
+<script>
+    (() => {
+        const modal = document.getElementById('productDeleteModal');
+        if (!modal) {
+            return;
+        }
+
+        const body = document.body;
+        const form = document.getElementById('productDeleteForm');
+        const idInput = document.getElementById('productDeleteId');
+        const nameSpan = document.getElementById('productDeleteName');
+
+        const openButtons = document.querySelectorAll('[data-action="open-product-delete"]');
+        const closeButtons = modal.querySelectorAll('[data-close-product-delete]');
+
+        const openModal = ({ productId, productName }) => {
+            idInput.value = productId;
+            nameSpan.textContent = productName || '—';
+            modal.classList.remove('hidden');
+            body.classList.add('overflow-hidden');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            body.classList.remove('overflow-hidden');
+            form.reset();
+        };
+
+        openButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                openModal({
+                    productId: button.dataset.productId,
+                    productName: button.dataset.productName
+                });
+            });
+        });
+
+        closeButtons.forEach((button) => button.addEventListener('click', closeModal));
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

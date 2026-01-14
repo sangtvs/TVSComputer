@@ -1,0 +1,211 @@
+@model WebElectrics.Models.Admin.Users.AdminUserDetailViewModel
+@using WebElectrics.Domain.Enums
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-2">
+            <nav class="text-xs text-slate-400">
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="hover:text-blue-600">Khách hàng</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-600 font-semibold">Chi tiết</span>
+            </nav>
+            <div class="flex items-center gap-4">
+                <div class="h-14 w-14 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                    @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="@Model.FullName" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="flex h-full w-full items-center justify-center text-xl text-slate-400">👤</div>
+                    }
+                </div>
+                <div>
+                    <h1 class="text-2xl font-semibold text-slate-900">@Model.FullName</h1>
+                    <p class="text-sm text-slate-500">@Model.Email</p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.IsLocked ? "bg-rose-100 text-rose-600" : "bg-emerald-100 text-emerald-700")">@(Model.IsLocked ? "Đang khóa" : "Đang hoạt động")</span>
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.EmailConfirmed ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500")">@(Model.EmailConfirmed ? "Email đã xác thực" : "Email chưa xác thực")</span>
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.TwoFactorEnabled ? "bg-purple-100 text-purple-600" : "bg-slate-100 text-slate-500")">2FA @(Model.TwoFactorEnabled ? "bật" : "tắt")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">← Quay về danh sách</a>
+            <form asp-area="Admin" asp-controller="Users" asp-action="ToggleLock" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.UserId" />
+                <input type="hidden" name="returnUrl" value="@Url.Action("Detail", "Users", new { area = "Admin", id = Model.UserId })" />
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white shadow @(Model.IsLocked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700")">
+                    @(Model.IsLocked ? "Mở khóa tài khoản" : "Khóa tài khoản")
+                </button>
+            </form>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">@errorMessage</div>
+    }
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Tổng đơn hàng</p>
+            <p class="mt-2 text-3xl font-semibold text-slate-900">@Model.OrderCount</p>
+            <p class="text-xs text-slate-400">Đơn gần nhất: @(Model.LastOrderAt?.ToLocalTime().ToString("dd/MM/yyyy") ?? "—")</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Tổng chi tiêu</p>
+            <p class="mt-2 text-3xl font-semibold text-blue-600">@Model.TotalSpent.ToString("N0") đ</p>
+            <p class="text-xs text-slate-400">Trung bình: @Model.AverageOrderValue.ToString("N0") đ/đơn</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Đăng nhập cuối</p>
+            <p class="mt-2 text-3xl font-semibold text-slate-900">@(Model.LastLoginAt?.ToLocalTime().ToString("dd/MM") ?? "—")</p>
+            <p class="text-xs text-slate-400">@(Model.LastLoginAt?.ToLocalTime().ToString("HH:mm:ss") ?? "Chưa đăng nhập")</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Trạng thái bảo mật</p>
+            <p class="mt-2 text-3xl font-semibold @(Model.FailedLoginCount >= 5 ? "text-rose-600" : "text-emerald-600")">@Model.FailedLoginCount</p>
+            <p class="text-xs text-slate-400">Số lần đăng nhập sai</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div class="xl:col-span-2 space-y-6">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Thông tin liên hệ</h2>
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Họ tên</p>
+                        <p class="mt-1 text-sm text-slate-700">@Model.FullName</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</p>
+                        <p class="mt-1 text-sm text-slate-700">@Model.Email</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Số điện thoại</p>
+                        <p class="mt-1 text-sm text-slate-700">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "—" : Model.PhoneNumber)</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ngày tạo</p>
+                        <p class="mt-1 text-sm text-slate-700">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Địa chỉ giao hàng</p>
+                        <p class="mt-1 text-sm text-slate-700">@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : Model.Address)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-slate-900">Đơn hàng gần nhất</h2>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-search="@Model.Email" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Xem tất cả đơn</a>
+                </div>
+                <div class="mt-4">
+                    @if (Model.RecentOrders.Any())
+                    {
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                                <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Mã đơn</th>
+                                        <th class="px-4 py-3">Trạng thái</th>
+                                        <th class="px-4 py-3">Thanh toán</th>
+                                        <th class="px-4 py-3 text-right">Giá trị</th>
+                                        <th class="px-4 py-3">Ngày tạo</th>
+                                        <th class="px-4 py-3 text-right"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    @foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr class="transition hover:bg-slate-50">
+                                            <td class="px-4 py-3 font-semibold text-slate-900">#@order.OrderNumber</td>
+                                            <td class="px-4 py-3 text-xs font-semibold">
+                                                <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-slate-600">@order.Status</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-xs font-semibold">
+                                                <span class="inline-flex items-center rounded-full px-3 py-1 @(order.PaymentStatus == PaymentStatus.Paid ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-600")">@order.PaymentStatus</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-right font-semibold text-slate-900">@order.TotalAmount.ToString("N0") đ</td>
+                                            <td class="px-4 py-3 text-sm text-slate-500">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td class="px-4 py-3 text-right">
+                                                <a asp-area="Admin" asp-controller="Orders" asp-action="Detail" asp-route-id="@order.OrderId" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Chi tiết</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="flex h-40 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-400">
+                            Khách hàng chưa có đơn hàng nào.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="space-y-6">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Bảo mật & khóa tài khoản</h2>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Trạng thái khóa</dt>
+                        <dd class="font-semibold text-slate-800">@(Model.IsLocked ? "Đang khóa" : "Đang hoạt động")</dd>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Hết hạn khóa</dt>
+                        <dd class="font-semibold text-slate-800">@(Model.LockoutEnd?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Không")</dd>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Email xác thực</dt>
+                        <dd class="font-semibold text-slate-800">@(Model.EmailConfirmed ? "Đã xác thực" : "Chưa xác thực")</dd>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Bật 2FA</dt>
+                        <dd class="font-semibold text-slate-800">@(Model.TwoFactorEnabled ? "Có" : "Không")</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-slate-900">Hoạt động gần đây</h2>
+                </div>
+                <div class="mt-4 space-y-3 text-sm">
+                    @if (Model.RecentActivities.Any())
+                    {
+                        foreach (var activity in Model.RecentActivities)
+                        {
+                            <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                <p class="font-semibold text-slate-800">@activity.ActivityType</p>
+                                @if (!string.IsNullOrWhiteSpace(activity.Description))
+                                {
+                                    <p class="mt-1 text-xs text-slate-500 line-clamp-3">@activity.Description</p>
+                                }
+                                <p class="mt-2 text-xs text-slate-400">@activity.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400">
+                            Chưa ghi nhận hoạt động nào gần đây.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

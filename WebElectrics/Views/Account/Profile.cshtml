@@ -1,0 +1,262 @@
+@model WebElectrics.Models.Account.ProfileViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    var success = TempData["ProfileSuccess"] as string;
+    var passwordChanged = TempData["PasswordChanged"] as bool?;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css" />
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/30 to-white py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <nav class="text-sm text-gray-500 flex items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-blue-600">Trang chủ</a>
+            <span>›</span>
+            <span class="text-gray-700 font-semibold">Thông tin cá nhân</span>
+        </nav>
+
+        <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6">
+            <div class="flex flex-col md:flex-row md:items-center gap-6">
+                <div class="relative">
+                    <img src="@Model.AvatarUrl" alt="@Model.FullName" id="avatarPreview" class="w-24 h-24 rounded-full object-cover border-4 border-blue-100 shadow" />
+                    <button type="button" id="changeAvatarBtn" class="absolute -bottom-2 -right-2 bg-white border border-blue-100 text-blue-600 rounded-full p-2 shadow hover:bg-blue-50 transition" title="Đổi ảnh đại diện">📸</button>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">@Model.FullName</h1>
+                    <p class="text-sm text-gray-500">@Model.Email</p>
+                    <div class="flex items-center gap-4 text-xs text-gray-400 mt-2">
+                        <span>Tham gia: @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                        @if (Model.LastLoginAt.HasValue)
+                        {
+                            <span>Lần đăng nhập cuối: @Model.LastLoginAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(success))
+        {
+            <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-700">
+                @success
+            </div>
+        }
+        @if (passwordChanged.GetValueOrDefault())
+        {
+            <div class="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-blue-700">
+                Mật khẩu của bạn đã được thay đổi thành công.
+            </div>
+        }
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8">
+            <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Cập nhật thông tin</h2>
+                <partial name="_ValidationSummary" />
+                <form asp-action="Profile" method="post" enctype="multipart/form-data" id="profileForm" class="space-y-5">
+                    @Html.AntiForgeryToken()
+                    <input type="file" name="avatarFile" id="avatarFileInput" accept=".jpg,.jpeg,.png" class="hidden" />
+                    <input type="hidden" name="croppedAvatar" id="croppedAvatarInput" />
+
+                    <div>
+                        <label asp-for="FullName" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                        <input asp-for="FullName" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" />
+                        <span asp-validation-for="FullName" class="text-sm text-red-500 mt-1"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label asp-for="PhoneNumber" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="PhoneNumber" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" />
+                            <span asp-validation-for="PhoneNumber" class="text-sm text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Email" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Email" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 bg-gray-100 text-gray-500 cursor-not-allowed" readonly />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="DefaultShippingAddress" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                        <input asp-for="DefaultShippingAddress" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Địa chỉ nhận hàng mặc định" />
+                        <span asp-validation-for="DefaultShippingAddress" class="text-sm text-red-500 mt-1"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Address" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                        <textarea asp-for="Address" rows="3" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Địa chỉ bổ sung (tuỳ chọn)"></textarea>
+                        <span asp-validation-for="Address" class="text-sm text-red-500 mt-1"></span>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-5 space-y-5">
+                        <h3 class="text-lg font-semibold text-gray-900">Đổi mật khẩu</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label asp-for="CurrentPassword" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="CurrentPassword" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" autocomplete="current-password" />
+                                <span asp-validation-for="CurrentPassword" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                            <div>
+                                <label asp-for="NewPassword" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="NewPassword" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" autocomplete="new-password" />
+                                <span asp-validation-for="NewPassword" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                            <div>
+                                <label asp-for="ConfirmPassword" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="ConfirmPassword" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" autocomplete="new-password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-3 pt-3">
+                            <a asp-controller="Orders" asp-action="Index" class="px-5 py-2.5 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                                Đơn hàng của tôi
+                            </a>
+                            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-blue-600 text-white font-semibold shadow-lg hover:bg-blue-700 transition">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Bảo mật tài khoản</h3>
+                    <p class="text-sm text-gray-500">Để đảm bảo an toàn, hãy thường xuyên cập nhật mật khẩu và bật xác thực đa yếu tố (khi khả dụng).</p>
+                    <a asp-controller="Account" asp-action="ForgotPassword" class="inline-flex items-center px-4 py-2 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                        Đặt lại mật khẩu
+                    </a>
+                </div>
+
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-3 text-sm text-gray-600">
+                    <h3 class="text-lg font-semibold text-gray-900">Thông tin tài khoản</h3>
+                    <p>• Email đăng nhập: <span class="font-semibold text-gray-900">@Model.Email</span></p>
+                    <p>• Số điện thoại: <span class="font-semibold text-gray-900">@Model.PhoneNumber</span></p>
+                    <p>• Địa chỉ mặc định: <span class="font-semibold text-gray-900">@Model.DefaultShippingAddress</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="avatarCropperModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl p-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900">Chỉnh sửa ảnh đại diện</h3>
+            <button type="button" id="cropperCloseBtn" class="text-gray-400 hover:text-gray-600">×</button>
+        </div>
+        <div class="overflow-hidden rounded-3xl border border-blue-100">
+            <img id="cropperImage" class="max-h-[480px] w-full object-contain bg-gray-100" />
+        </div>
+        <div class="flex items-center justify-end gap-3">
+            <button type="button" id="cropperCancelBtn" class="px-4 py-2 rounded-2xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Hủy</button>
+            <button type="button" id="cropperApplyBtn" class="px-4 py-2 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">Áp dụng</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+            const avatarInput = document.getElementById('avatarFileInput');
+            const croppedInput = document.getElementById('croppedAvatarInput');
+            const avatarPreview = document.getElementById('avatarPreview');
+            const profileForm = document.getElementById('profileForm');
+            const cropperModal = document.getElementById('avatarCropperModal');
+            const cropperImage = document.getElementById('cropperImage');
+            const cropperCancelBtn = document.getElementById('cropperCancelBtn');
+            const cropperApplyBtn = document.getElementById('cropperApplyBtn');
+            const cropperCloseBtn = document.getElementById('cropperCloseBtn');
+            let cropper;
+
+            function openModal() {
+                cropperModal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeModal(resetInput = false) {
+                cropperModal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+                if (resetInput) {
+                    avatarInput.value = '';
+                }
+            }
+
+            changeAvatarBtn?.addEventListener('click', () => avatarInput.click());
+
+            avatarInput?.addEventListener('change', () => {
+                const file = avatarInput.files?.[0];
+                if (!file) {
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Ảnh không được vượt quá 2MB.');
+                    avatarInput.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    cropperImage.src = e.target?.result;
+                    openModal();
+                    if (cropper) {
+                        cropper.destroy();
+                    }
+                    cropper = new Cropper(cropperImage, {
+                        aspectRatio: 1,
+                        viewMode: 1,
+                        dragMode: 'move',
+                        autoCropArea: 1,
+                        background: false
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+
+            function handleClose() {
+                croppedInput.value = '';
+                closeModal(true);
+            }
+
+            cropperCancelBtn?.addEventListener('click', handleClose);
+            cropperCloseBtn?.addEventListener('click', handleClose);
+
+            cropperApplyBtn?.addEventListener('click', () => {
+                if (!cropper) {
+                    return;
+                }
+                const canvas = cropper.getCroppedCanvas({ width: 256, height: 256 });
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        handleClose();
+                        return;
+                    }
+                    if (blob.size > 2 * 1024 * 1024) {
+                        alert('Ảnh sau khi crop vượt quá 2MB. Vui lòng crop lại.');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const dataUrl = reader.result;
+                        croppedInput.value = dataUrl;
+                        avatarPreview.src = String(dataUrl);
+                        avatarInput.value = '';
+                        closeModal();
+                        profileForm?.requestSubmit();
+                    };
+                    reader.readAsDataURL(blob);
+                }, 'image/png');
+            });
+        })();
+    </script>
+}
+

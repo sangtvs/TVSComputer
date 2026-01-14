@@ -1,0 +1,31 @@
+@model WebElectrics.Models.Admin.Categories.AdminCategoryEditViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa danh mục";
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <nav class="text-xs text-slate-400 mb-2">
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="hover:text-blue-600">Danh mục</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-600 font-semibold">Chỉnh sửa</span>
+            </nav>
+            <h1 class="text-2xl font-semibold text-slate-900">Chỉnh sửa danh mục</h1>
+            <p class="text-sm text-slate-500">Điều chỉnh thông tin hiển thị, slug và cấu trúc danh mục.</p>
+        </div>
+    </header>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form asp-area="Admin" asp-controller="Categories" asp-action="Edit" method="post" class="space-y-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="CategoryId" />
+            <partial name="_Form" model="Model" />
+            <div class="flex items-center justify-end gap-3">
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Detail" asp-route-id="@Model.CategoryId" class="rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">Hủy</a>
+                <button type="submit" class="rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</section>

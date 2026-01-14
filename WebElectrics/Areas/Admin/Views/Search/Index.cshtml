@@ -1,0 +1,366 @@
+@model WebElectrics.Models.Admin.Search.AdminSearchViewModel
+@using System.Globalization
+@using WebElectrics.Domain.Enums
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm";
+    var culture = new CultureInfo("vi-VN");
+    string FormatCurrency(decimal value) => string.Format(culture, "{0:N0} đ", value);
+    var maxResultsPerCategory = (int)(ViewData["MaxResultsPerCategory"] ?? 10);
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Kết quả tìm kiếm</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+            {
+                <p class="text-sm text-slate-500 mt-1">Từ khóa: <span class="font-semibold text-slate-700">"@Model.Keyword"</span></p>
+            }
+        </div>
+        <form method="get" asp-area="Admin" asp-controller="Search" asp-action="Index" class="w-full lg:w-auto">
+            <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                <span class="text-slate-400">🔍</span>
+                <input type="text" name="keyword" value="@Model.Keyword" placeholder="Tìm kiếm đơn hàng, sản phẩm, khách hàng..." class="w-full border-none bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:ring-0" />
+                <button type="submit" class="hidden">Tìm</button>
+            </div>
+        </form>
+    </header>
+
+    @if (string.IsNullOrWhiteSpace(Model.Keyword))
+    {
+        <div class="rounded-3xl border border-dashed border-slate-300 bg-white/60 p-12 text-center text-slate-400">
+            <p class="text-lg">Nhập từ khóa để tìm kiếm đơn hàng, sản phẩm hoặc khách hàng.</p>
+        </div>
+    }
+    else if (Model.Results.TotalResults == 0)
+    {
+        <div class="rounded-3xl border border-dashed border-slate-300 bg-white/60 p-12 text-center">
+            <p class="text-lg text-slate-600">Không tìm thấy kết quả nào cho từ khóa <span class="font-semibold">"@Model.Keyword"</span></p>
+            <p class="text-sm text-slate-400 mt-2">Vui lòng thử lại với từ khóa khác.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <!-- Tabs -->
+            <div class="border-b border-slate-200">
+                <div class="flex flex-wrap gap-2 px-6 pt-4">
+                    <button type="button" data-tab="orders" class="tab-button active inline-flex items-center gap-2 rounded-t-xl border-b-2 border-blue-600 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600 transition">
+                        <span>🛒</span>
+                        <span>Đơn hàng</span>
+                        @if (Model.Results.TotalOrders > 0)
+                        {
+                            <span class="rounded-full bg-blue-600 px-2 py-0.5 text-xs text-white">@Model.Results.TotalOrders</span>
+                        }
+                    </button>
+                    <button type="button" data-tab="products" class="tab-button inline-flex items-center gap-2 rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:text-blue-600">
+                        <span>📦</span>
+                        <span>Sản phẩm</span>
+                        @if (Model.Results.TotalProducts > 0)
+                        {
+                            <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600">@Model.Results.TotalProducts</span>
+                        }
+                    </button>
+                    <button type="button" data-tab="users" class="tab-button inline-flex items-center gap-2 rounded-t-xl border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:text-blue-600">
+                        <span>👥</span>
+                        <span>Khách hàng</span>
+                        @if (Model.Results.TotalUsers > 0)
+                        {
+                            <span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600">@Model.Results.TotalUsers</span>
+                        }
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content: Orders -->
+            <div id="tab-orders" class="tab-content">
+                @if (Model.Results.Orders.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-6 py-4">Mã đơn</th>
+                                    <th class="px-6 py-4">Khách hàng</th>
+                                    <th class="px-6 py-4">Sản phẩm</th>
+                                    <th class="px-6 py-4 text-right">Tổng tiền</th>
+                                    <th class="px-6 py-4">Trạng thái</th>
+                                    <th class="px-6 py-4">Thanh toán</th>
+                                    <th class="px-6 py-4 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                @foreach (var order in Model.Results.Orders)
+                                {
+                                    <tr class="transition hover:bg-slate-50">
+                                        <td class="px-6 py-4">
+                                            <div class="font-semibold text-slate-900">@order.OrderNumber</div>
+                                            <div class="text-xs text-slate-400">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="font-semibold text-slate-900">@order.CustomerName</div>
+                                            <div class="text-xs text-slate-400">@order.CustomerEmail</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex flex-wrap gap-2">
+                                                @foreach (var product in order.Products.Take(3))
+                                                {
+                                                    <div class="flex items-center gap-2">
+                                                        <img src="@product.ImageUrl" alt="@product.Name" class="h-8 w-8 rounded-lg object-cover border border-slate-200" />
+                                                        <span class="text-xs text-slate-600">@product.Name (@product.Quantity)</span>
+                                                    </div>
+                                                }
+                                                @if (order.Products.Count > 3)
+                                                {
+                                                    <span class="text-xs text-slate-400">+@(order.Products.Count - 3) sản phẩm khác</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <div class="font-semibold text-slate-900">@FormatCurrency(order.TotalAmount)</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @order.StatusBadgeClass">@order.StatusLabel</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @order.PaymentStatusBadgeClass">@order.PaymentStatusLabel</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <a asp-area="Admin" asp-controller="Orders" asp-action="Detail" asp-route-id="@order.OrderId" class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">
+                                                Xem chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (Model.Results.TotalOrders > maxResultsPerCategory)
+                    {
+                        <div class="border-t border-slate-200 px-6 py-4 text-center">
+                            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-search="@Model.Keyword" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                                Xem tất cả @Model.Results.TotalOrders đơn hàng →
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="p-12 text-center text-slate-400">
+                        <p>Không tìm thấy đơn hàng nào.</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Tab Content: Products -->
+            <div id="tab-products" class="tab-content hidden">
+                @if (Model.Results.Products.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-6 py-4">Sản phẩm</th>
+                                    <th class="px-6 py-4">Danh mục</th>
+                                    <th class="px-6 py-4">Thương hiệu</th>
+                                    <th class="px-6 py-4 text-right">Giá bán</th>
+                                    <th class="px-6 py-4 text-right">Kho</th>
+                                    <th class="px-6 py-4">Đánh giá</th>
+                                    <th class="px-6 py-4 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                @foreach (var product in Model.Results.Products)
+                                {
+                                    var thumbnail = string.IsNullOrWhiteSpace(product.ThumbnailUrl) ? "/uploads/products/placeholder.svg" : product.ThumbnailUrl;
+                                    var stockBadge = product.StockQty <= 0 ? "bg-red-100 text-red-700" : product.StockQty <= product.LowStockThreshold ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700";
+                                    var availabilityLabel = product.AvailabilityStatus switch
+                                    {
+                                        ProductAvailabilityStatus.InStock => "Còn hàng",
+                                        ProductAvailabilityStatus.OutOfStock => "Hết hàng",
+                                        ProductAvailabilityStatus.ComingSoon => "Sắp ra mắt",
+                                        ProductAvailabilityStatus.Discontinued => "Ngừng kinh doanh",
+                                        _ => "Không xác định"
+                                    };
+                                    var availabilityBadge = product.AvailabilityStatus switch
+                                    {
+                                        ProductAvailabilityStatus.InStock => "bg-green-100 text-green-700",
+                                        ProductAvailabilityStatus.OutOfStock => "bg-red-100 text-red-700",
+                                        ProductAvailabilityStatus.ComingSoon => "bg-yellow-100 text-yellow-700",
+                                        ProductAvailabilityStatus.Discontinued => "bg-slate-100 text-slate-600",
+                                        _ => "bg-slate-100 text-slate-600"
+                                    };
+                                    <tr class="transition hover:bg-slate-50">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <img src="@thumbnail" alt="@product.Name" class="h-14 w-14 rounded-xl border border-slate-200 object-cover" />
+                                                <div class="space-y-1">
+                                                    <div class="font-semibold text-slate-900">@product.Name</div>
+                                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 font-semibold uppercase tracking-wide text-slate-600">SKU: @product.Sku</span>
+                                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold @availabilityBadge">@availabilityLabel</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 align-top text-sm text-slate-600">@product.CategoryName</td>
+                                        <td class="px-6 py-4 align-top text-sm text-slate-600">@product.BrandName</td>
+                                        <td class="px-6 py-4 align-top text-right">
+                                            <div class="font-semibold text-slate-900">@FormatCurrency(product.PriceSell)</div>
+                                            @if (product.PriceOriginal > product.PriceSell)
+                                            {
+                                                <div class="text-xs text-slate-400 line-through">@FormatCurrency(product.PriceOriginal)</div>
+                                            }
+                                        </td>
+                                        <td class="px-6 py-4 align-top text-right">
+                                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @stockBadge">@product.StockQty</span>
+                                        </td>
+                                        <td class="px-6 py-4 align-top text-sm text-slate-600">
+                                            <div class="font-semibold text-slate-800">⭐ @product.AverageRating.ToString("N1", culture)</div>
+                                            <div class="text-xs text-slate-400">@product.TotalReviews đánh giá</div>
+                                        </td>
+                                        <td class="px-6 py-4 align-top text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                <a asp-area="Admin" asp-controller="Products" asp-action="Detail" asp-route-id="@product.ProductId" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-500 hover:text-blue-600">Xem</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (Model.Results.TotalProducts > maxResultsPerCategory)
+                    {
+                        <div class="border-t border-slate-200 px-6 py-4 text-center">
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-search="@Model.Keyword" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                                Xem tất cả @Model.Results.TotalProducts sản phẩm →
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="p-12 text-center text-slate-400">
+                        <p>Không tìm thấy sản phẩm nào.</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Tab Content: Users -->
+            <div id="tab-users" class="tab-content hidden">
+                @if (Model.Results.Users.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-6 py-4">Khách hàng</th>
+                                    <th class="px-6 py-4">Liên hệ</th>
+                                    <th class="px-6 py-4">Trạng thái</th>
+                                    <th class="px-6 py-4 text-center">Đơn hàng</th>
+                                    <th class="px-6 py-4">Ngày tạo</th>
+                                    <th class="px-6 py-4 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                @foreach (var user in Model.Results.Users)
+                                {
+                                    var lockBadgeClass = user.IsLocked ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700";
+                                    var lockBadgeLabel = user.IsLocked ? "Đang khóa" : "Hoạt động";
+                                    var totalSpentDisplay = user.TotalSpent > 0 ? FormatCurrency(user.TotalSpent) : "—";
+                                    <tr class="transition hover:bg-slate-50">
+                                        <td class="px-6 py-4">
+                                            <div class="font-semibold text-slate-900">@user.FullName</div>
+                                            <div class="text-xs text-slate-400">@user.Email</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            @if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
+                                            {
+                                                <div class="font-semibold text-slate-700">@user.PhoneNumber</div>
+                                            }
+                                            <div class="text-xs text-slate-400">Đăng nhập: @(user.LastLoginAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex flex-wrap gap-2">
+                                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @lockBadgeClass">@lockBadgeLabel</span>
+                                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(user.EmailConfirmed ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500")">@(user.EmailConfirmed ? "Email xác thực" : "Chưa xác thực")</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            <div class="text-sm font-semibold text-slate-800">@user.OrderCount</div>
+                                            <div class="text-xs text-slate-400">@totalSpentDisplay</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-slate-500">@user.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                        <td class="px-6 py-4 text-right">
+                                            <a asp-area="Admin" asp-controller="Users" asp-action="Detail" asp-route-id="@user.UserId" class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">
+                                                Chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (Model.Results.TotalUsers > maxResultsPerCategory)
+                    {
+                        <div class="border-t border-slate-200 px-6 py-4 text-center">
+                            <a asp-area="Admin" asp-controller="Users" asp-action="Index" asp-route-search="@Model.Keyword" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                                Xem tất cả @Model.Results.TotalUsers khách hàng →
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="p-12 text-center text-slate-400">
+                        <p>Không tìm thấy khách hàng nào.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.getAttribute('data-tab');
+
+                    // Update buttons
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'border-blue-600', 'bg-blue-50', 'text-blue-600');
+                        btn.classList.add('border-transparent', 'text-slate-600');
+                        const badge = btn.querySelector('span:last-child');
+                        if (badge && badge.classList.contains('bg-blue-600')) {
+                            badge.classList.remove('bg-blue-600', 'text-white');
+                            badge.classList.add('bg-slate-200', 'text-slate-600');
+                        }
+                    });
+
+                    button.classList.add('active', 'border-blue-600', 'bg-blue-50', 'text-blue-600');
+                    button.classList.remove('border-transparent', 'text-slate-600');
+                    const activeBadge = button.querySelector('span:last-child');
+                    if (activeBadge) {
+                        activeBadge.classList.remove('bg-slate-200', 'text-slate-600');
+                        activeBadge.classList.add('bg-blue-600', 'text-white');
+                    }
+
+                    // Update content
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    const targetContent = document.getElementById(`tab-${targetTab}`);
+                    if (targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+                });
+            });
+        })();
+    </script>
+}

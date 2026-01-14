@@ -1,0 +1,335 @@
+﻿@inject WebElectrics.Services.Cart.ICartService CartService
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TVS Computer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    boxShadow: {
+                        mega: '0 25px 50px -12px rgba(37, 99, 235, 0.25)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.4.1/dist/flowbite.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/uploads/logo/tvs-logo.svg" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/uploads/logo/tvs-logo.svg" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body class="bg-slate-50 text-gray-900 font-inter antialiased">
+    @{
+        var cartCount = await CartService.GetCartItemsCountAsync();
+        var userAvatar = "/uploads/avatars/default-avatar.svg";
+        var userDisplayName = User.Identity?.Name ?? string.Empty;
+        var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? userDisplayName;
+
+        if (User.Identity?.IsAuthenticated ?? false)
+        {
+            var currentUser = await UserManager.GetUserAsync(User);
+            if (currentUser != null)
+            {
+                if (!string.IsNullOrWhiteSpace(currentUser.FullName))
+                {
+                    userDisplayName = currentUser.FullName;
+                }
+
+                if (!string.IsNullOrWhiteSpace(currentUser.Email))
+                {
+                    userEmail = currentUser.Email;
+                }
+
+                if (!string.IsNullOrWhiteSpace(currentUser.AvatarUrl))
+                {
+                    userAvatar = currentUser.AvatarUrl;
+                }
+            }
+        }
+    }
+    <div class="min-h-screen flex flex-col">
+        <header class="shadow-sm bg-white">
+            <div class="bg-gray-900 text-gray-200 text-sm">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-blue-400">📱</span>
+                            <span>Hotline: <strong>1900-6868</strong></span>
+                        </div>
+                        <div class="hidden md:flex items-center gap-2">
+                            <span class="text-blue-400">📧</span>
+                            <a href="mailto:support@tvscomputer.com" class="hover:text-white transition">support@tvscomputer.com</a>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6 text-gray-300">
+                        <a asp-controller="Orders" asp-action="Index" class="hover:text-white transition">Theo dõi đơn hàng</a>
+                        <a asp-controller="Account" asp-action="Profile" class="hover:text-white transition">Tài khoản</a>
+                        <a asp-controller="Support" asp-action="Index" class="hover:text-white transition">FAQ</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-b border-gray-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                    <div class="flex items-center justify-between gap-6">
+                        <div class="flex items-center gap-3">
+                            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2">
+                                <img src="~/uploads/logo/tvs-logo.svg" alt="TVS Computer" class="h-12 w-auto" />
+                                <div class="hidden sm:flex flex-col leading-tight">
+                                    <span class="text-xl font-bold text-blue-600">TVS Computer</span>
+                                    <span class="text-sm text-gray-500">Smart Tech &amp; Gaming</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="hidden lg:block flex-1">
+                            <form asp-controller="Products" asp-action="Index" method="get" class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.1-5.4a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+                                    </svg>
+                                </span>
+                                <input type="text" name="search" placeholder="Bạn muốn tìm laptop, PC hay linh kiện gì hôm nay?" class="w-full rounded-2xl border-2 border-gray-200 bg-white pl-12 pr-4 py-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" />
+                                <button type="submit" class="absolute inset-y-0 right-0 mr-2 my-1 px-4 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                                    Tìm kiếm
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="flex items-center gap-6">
+                            <a asp-controller="Cart" asp-action="Index" class="relative text-gray-600 hover:text-blue-600 transition">
+                                <span class="text-2xl">🛒</span>
+                                <span class="absolute -top-1 -right-2 bg-red-600 text-white text-xs font-semibold rounded-full px-1.5 py-0.5">@cartCount</span>
+                            </a>
+                            <a asp-controller="Support" asp-action="Index" class="hidden md:block text-gray-600 hover:text-blue-600 transition text-2xl">💬</a>
+                            <div class="relative">
+                                @if (User.Identity?.IsAuthenticated ?? false)
+                                {
+                                    <button type="button" class="flex items-center gap-3 text-gray-600 hover:text-blue-600 transition" data-dropdown-toggle="accountDropdown">
+                                        <span class="w-9 h-9 rounded-full border-2 border-blue-100 overflow-hidden flex-shrink-0 bg-blue-50">
+                                            <img src="@userAvatar" alt="Avatar" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/avatars/default-avatar.svg';" />
+                                        </span>
+                                        <div class="hidden md:flex flex-col text-left leading-tight">
+                                            <span class="text-xs text-gray-400 uppercase tracking-wide">Xin chào</span>
+                                            <span class="text-sm font-semibold text-gray-700">@userDisplayName</span>
+                                        </div>
+                                    </button>
+                                    <div id="accountDropdown" class="hidden z-20 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 divide-y divide-gray-100">
+                                        <div class="px-4 py-3 text-sm text-gray-700 flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full border border-blue-100 overflow-hidden flex-shrink-0 bg-blue-50">
+                                                <img src="@userAvatar" alt="Avatar" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/avatars/default-avatar.svg';" />
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="font-semibold truncate">@userDisplayName</div>
+                                                <div class="text-gray-400 truncate">@userEmail</div>
+                                            </div>
+                                        </div>
+                                        <ul class="py-1 text-sm text-gray-600" aria-labelledby="accountDropdownButton">
+                                            <li>
+                                                <a asp-controller="Orders" asp-action="Index" class="block px-4 py-2 hover:bg-blue-50 hover:text-blue-600 transition">Đơn hàng của tôi</a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="Account" asp-action="Profile" class="block px-4 py-2 hover:bg-blue-50 hover:text-blue-600 transition">Hồ sơ cá nhân</a>
+                                            </li>
+                                        </ul>
+                                        <div class="py-1">
+                                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                                <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition">
+                                                    Đăng xuất
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login" class="flex items-center gap-2 text-gray-600 hover:text-blue-600 transition">
+                                        <span class="text-2xl">👤</span>
+                                        <div class="hidden md:flex flex-col text-left">
+                                            <span class="text-xs text-gray-400">Tài khoản</span>
+                                            <span class="text-sm font-semibold text-gray-700">Đăng nhập</span>
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="bg-blue-600 text-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center justify-between h-14">
+                        <div class="relative">
+                            <button data-dropdown-toggle="megaMenu" class="flex items-center gap-2 bg-blue-700 hover:bg-blue-800 px-4 py-2 rounded-xl transition">
+                                <span class="text-xl">☰</span>
+                                <span class="font-semibold">Danh mục sản phẩm</span>
+                            </button>
+                            <div id="megaMenu" class="hidden absolute z-30 mt-3 w-[720px] bg-white text-gray-900 rounded-3xl shadow-mega border border-blue-100 p-8">
+                                <div class="grid grid-cols-2 gap-8">
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-3">Laptop</h3>
+                                        <ul class="space-y-2 text-gray-600">
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="laptop-ultrabook" class="hover:text-blue-600 transition">Ultrabook</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="laptop-gaming" class="hover:text-blue-600 transition">Laptop Gaming</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="monitor" class="hover:text-blue-600 transition">Màn hình</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="peripheral" class="hover:text-blue-600 transition">Phụ kiện văn phòng</a></li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-semibold text-blue-600 uppercase tracking-wide mb-3">PC &amp; Linh kiện</h3>
+                                        <ul class="space-y-2 text-gray-600">
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-gaming" class="hover:text-blue-600 transition">PC Gaming</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-workstation" class="hover:text-blue-600 transition">PC Workstation</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="cpu" class="hover:text-blue-600 transition">CPU</a></li>
+                                            <li><a asp-controller="Products" asp-action="Index" asp-route-categorySlug="gpu" class="hover:text-blue-600 transition">Card đồ họa</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex items-center gap-6 text-sm font-semibold">
+                            <a asp-controller="Home" asp-action="Index" class="hover:text-yellow-200 transition">Trang chủ</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="laptop-ultrabook" class="hover:text-yellow-200 transition">Laptop</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-gaming" class="hover:text-yellow-200 transition">PC Gaming</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-workstation" class="hover:text-yellow-200 transition">Workstation</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="gpu" class="hover:text-yellow-200 transition">Linh kiện</a>
+                            <a asp-controller="Support" asp-action="Index" class="hover:text-yellow-200 transition">Hỗ trợ</a>
+                        </div>
+                        <a asp-controller="Products" asp-action="Index" asp-route-sortOrder="price-desc" class="hidden sm:flex items-center gap-2 text-sm font-semibold text-yellow-200 animate-pulse">
+                            <span>🔥</span>
+                            <span>Deal HOT mỗi ngày</span>
+                        </a>
+                        <button class="inline-flex md:hidden items-center text-white text-2xl" data-drawer-target="mobileMenu" data-drawer-toggle="mobileMenu">
+                            ☰
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div id="mobileMenu" class="fixed top-0 left-0 z-40 w-80 h-screen p-6 overflow-y-auto transition-transform -translate-x-full bg-white border-r border-gray-200">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-semibold text-blue-600">Danh mục sản phẩm</h2>
+                    <p class="text-sm text-gray-500">Khám phá tất cả sản phẩm</p>
+                </div>
+                <button type="button" data-drawer-hide="mobileMenu" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+            </div>
+            <nav class="space-y-4 text-gray-600">
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="laptop-ultrabook" class="block font-semibold text-gray-900">Laptop</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-gaming" class="block">PC Gaming</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="cpu" class="block">CPU</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="gpu" class="block">Card đồ họa</a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="peripheral" class="block">Phụ kiện</a>
+            </nav>
+            <div class="mt-8 pt-6 border-t border-gray-100 space-y-2">
+                <a asp-controller="Account" asp-action="Login" class="block text-blue-600 font-semibold">Đăng nhập</a>
+                <a asp-controller="Account" asp-action="Register" class="block text-blue-600 font-semibold">Đăng ký</a>
+            </div>
+        </div>
+
+        <main role="main" class="flex-1">
+            @RenderBody()
+        </main>
+
+        <footer class="bg-gray-900 text-gray-300">
+            <div class="border-b border-gray-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-3xl">💻</span>
+                            <span class="text-xl font-semibold text-white">TVS Computer</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Hệ thống bán lẻ Laptop, PC &amp; linh kiện chính hãng. Cam kết giá tốt, bảo hành nhanh chóng.</p>
+                        <div class="space-y-1 text-gray-400 text-sm">
+                            <div>Địa chỉ: 123 Trần Hưng Đạo, Q1, TP.HCM</div>
+                            <div>Hotline: 1900-6868</div>
+                            <div>Email: support@tvscomputer.com</div>
+                        </div>
+                        <div class="flex gap-3 mt-4">
+                            <a href="https://www.facebook.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition">f</a>
+                            <a href="https://www.youtube.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition">t</a>
+                            <a href="https://www.linkedin.com" target="_blank" rel="noopener" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-600 transition">in</a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4 uppercase tracking-wide">Hỗ trợ khách hàng</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="huong-dan" class="hover:text-white transition">Hướng dẫn mua hàng</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="bao-hanh" class="hover:text-white transition">Chính sách bảo hành</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="tra-gop" class="hover:text-white transition">Chính sách trả góp</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="giao-hang" class="hover:text-white transition">Chính sách giao hàng</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4 uppercase tracking-wide">Chính sách</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="bao-mat" class="hover:text-white transition">Chính sách bảo mật</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="dieu-khoan" class="hover:text-white transition">Điều khoản sử dụng</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="doi-tra" class="hover:text-white transition">Chính sách đổi trả</a></li>
+                            <li><a asp-controller="Support" asp-action="Index" asp-fragment="thanh-toan" class="hover:text-white transition">Chính sách thanh toán</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4 uppercase tracking-wide">Đăng ký nhận tin</h4>
+                        <p class="text-gray-400 text-sm mb-4">Nhận thông tin khuyến mãi &amp; sản phẩm mới nhất hàng tuần.</p>
+                        <form class="flex flex-col sm:flex-row gap-3">
+                            <input type="email" placeholder="Nhập email của bạn" class="flex-1 rounded-xl bg-gray-800 border border-gray-700 px-4 py-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition" />
+                            <button type="submit" class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                                Đăng ký
+                            </button>
+                        </form>
+                        <div class="mt-6 flex items-center gap-3">
+                            <img src="~/uploads/payment/visa.svg" alt="Visa" class="h-8" />
+                            <img src="~/uploads/payment/master.svg" alt="MasterCard" class="h-8" />
+                            <img src="~/uploads/payment/vnpay.svg" alt="VNPay" class="h-8" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-sm text-gray-500">
+                    <p>© @DateTime.UtcNow.Year TVS Computer. All rights reserved.</p>
+                    <div class="flex items-center gap-3 mt-3 md:mt-0 text-gray-500">
+                        <span>Đã thông báo Bộ Công Thương</span>
+                        <img src="~/uploads/badges/bo-cong-thuong.svg" alt="Bộ Công Thương" class="h-10" />
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.4.1/dist/flowbite.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

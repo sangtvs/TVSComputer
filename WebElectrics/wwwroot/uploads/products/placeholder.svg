@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" role="img" aria-label="Ảnh sản phẩm đang cập nhật">
+  <defs>
+    <linearGradient id="productPlaceholderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+  </defs>
+  <rect width="280" height="280" rx="24" fill="url(#productPlaceholderGradient)" />
+  <g fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 194l50-62 44 48 34-40 44 54" />
+    <circle cx="102" cy="108" r="26" />
+    <rect x="40" y="40" width="200" height="200" rx="28" />
+  </g>
+</svg>
+

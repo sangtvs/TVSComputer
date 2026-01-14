@@ -1,0 +1,111 @@
+@model IReadOnlyCollection<WebElectrics.Models.Orders.OrderListItemViewModel>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/30 to-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-blue-600">Trang chủ</a>
+            <span>›</span>
+            <span class="text-gray-700 font-semibold">Đơn hàng của tôi</span>
+        </nav>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <aside class="lg:w-64 flex-shrink-0">
+                <div class="bg-white border border-blue-50 rounded-3xl shadow-xl p-6 space-y-4 sticky top-28">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Xin chào!</h2>
+                        <p class="text-sm text-gray-500">Quản lý đơn hàng, thông tin tài khoản và các hoạt động gần đây của bạn tại TVS Computer.</p>
+                    </div>
+                    <nav class="space-y-2 text-sm">
+                        <a asp-controller="Orders" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-600 text-white font-semibold shadow">📦 Đơn hàng của tôi</a>
+                        <a asp-controller="Account" asp-action="Profile" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-600 hover:bg-blue-50 transition">👤 Thông tin cá nhân</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="w-full text-left flex items-center gap-3 px-4 py-3 rounded-2xl text-red-500 hover:bg-red-50 transition">
+                                🚪 Đăng xuất
+                            </button>
+                        </form>
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="flex-1 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center gap-4 justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Đơn hàng của tôi</h1>
+                        <p class="text-sm text-gray-500">Theo dõi và quản lý các đơn hàng đã đặt tại TVS Computer.</p>
+                    </div>
+                    <a asp-controller="Products" asp-action="Index" class="inline-flex items-center px-4 py-2 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="bg-white border border-blue-100 rounded-3xl p-12 text-center shadow-inner">
+                        <div class="text-5xl mb-4">📭</div>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Bạn chưa có đơn hàng nào</h2>
+                        <p class="text-gray-500 mb-6">Khám phá các sản phẩm mới nhất và đặt hàng ngay hôm nay.</p>
+                        <a asp-controller="Products" asp-action="Index" class="inline-flex items-center px-5 py-3 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                            Mua sắm ngay
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-white border border-blue-100 rounded-3xl shadow-xl">
+                        <div class="divide-y divide-blue-50 max-h-[640px] overflow-y-auto pr-1">
+                            @foreach (var order in Model)
+                            {
+                                <div class="p-6 space-y-4">
+                                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                        <div>
+                                            <p class="text-sm text-gray-400 uppercase tracking-wider">Mã đơn hàng</p>
+                                            <p class="text-lg font-semibold text-gray-900">@order.OrderNumber</p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="px-3 py-1 rounded-full text-xs font-semibold @order.StatusBadgeClass">@order.StatusLabel</span>
+                                            <span class="text-sm text-gray-400">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-4">
+                                        @foreach (var product in order.Products.Take(3))
+                                        {
+                                            <div class="flex items-center gap-3 bg-blue-50/60 border border-blue-100 rounded-2xl px-3 py-2 text-sm">
+                                                <img src="@product.ThumbnailUrl" alt="@product.Name" class="w-12 h-12 rounded-xl object-cover border border-blue-100" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                                                <div>
+                                                    <p class="font-semibold text-gray-900 line-clamp-1">@product.Name</p>
+                                                    <p class="text-xs text-gray-500">x@product.Quantity</p>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (order.Products.Count > 3)
+                                        {
+                                            <span class="text-xs text-gray-500">+ @(order.Products.Count - 3) sản phẩm khác</span>
+                                        }
+                                    </div>
+
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                        <div class="text-sm text-gray-500">
+                                            Phương thức thanh toán: <span class="font-semibold text-gray-900">@order.PaymentMethod</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <p class="text-lg font-bold text-red-600">@order.TotalAmount.ToString("N0")₫</p>
+                                            <a asp-action="Detail" asp-route-orderId="@order.OrderId" class="inline-flex items-center px-4 py-2 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                                                Xem chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,64 @@
+@model WebElectrics.Models.Admin.Categories.AdminCategoryEditViewModel
+
+<partial name="_ValidationSummary" />
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+    <div>
+        <label asp-for="Name" class="block text-sm font-semibold text-slate-700">Tên danh mục</label>
+        <input asp-for="Name" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="Name" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="Slug" class="block text-sm font-semibold text-slate-700">Slug</label>
+        <input asp-for="Slug" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="Slug" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="ParentId" class="block text-sm font-semibold text-slate-700">Danh mục cha</label>
+        <select asp-for="ParentId" asp-items="Model.ParentOptions" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></select>
+        <span asp-validation-for="ParentId" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="DisplayOrder" class="block text-sm font-semibold text-slate-700">Thứ tự hiển thị</label>
+        <input asp-for="DisplayOrder" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="DisplayOrder" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="Icon" class="block text-sm font-semibold text-slate-700">Icon</label>
+        <input asp-for="Icon" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="Icon" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="ImagePath" class="block text-sm font-semibold text-slate-700">Ảnh đại diện</label>
+        <input asp-for="ImagePath" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="ImagePath" class="text-xs text-rose-600"></span>
+    </div>
+    <div class="md:col-span-2 flex items-center gap-3">
+        <input asp-for="IsVisible" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+        <label asp-for="IsVisible" class="text-sm text-slate-700">Hiển thị danh mục trên giao diện khách hàng</label>
+    </div>
+</div>
+
+<div>
+    <label asp-for="Description" class="block text-sm font-semibold text-slate-700">Mô tả</label>
+    <textarea asp-for="Description" rows="3" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+    <span asp-validation-for="Description" class="text-xs text-rose-600"></span>
+</div>
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+    <div>
+        <label asp-for="MetaTitle" class="block text-sm font-semibold text-slate-700">Meta title</label>
+        <input asp-for="MetaTitle" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+        <span asp-validation-for="MetaTitle" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="MetaDescription" class="block text-sm font-semibold text-slate-700">Meta description</label>
+        <textarea asp-for="MetaDescription" rows="2" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+        <span asp-validation-for="MetaDescription" class="text-xs text-rose-600"></span>
+    </div>
+    <div>
+        <label asp-for="MetaKeywords" class="block text-sm font-semibold text-slate-700">Meta keywords</label>
+        <textarea asp-for="MetaKeywords" rows="2" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+        <span asp-validation-for="MetaKeywords" class="text-xs text-rose-600"></span>
+    </div>
+</div>

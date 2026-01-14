@@ -1,0 +1,238 @@
+﻿@model WebElectrics.Models.Home.HomePageViewModel
+@using System.Linq
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<section class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-blue-100">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute -top-20 -left-20 w-72 h-72 bg-blue-200/50 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-12 items-center">
+            <div class="space-y-6">
+                <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
+                    <span>🚀</span> Khai phá hiệu năng vượt trội
+                </span>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
+                    Trung tâm công nghệ <span class="text-blue-600">TVS Computer</span> –
+                    Nâng tầm trải nghiệm làm việc và giải trí
+                </h1>
+                <p class="text-lg text-gray-600">
+                    Sở hữu ngay laptop Ultrabook thời thượng, PC gaming cấu hình khủng,
+                    linh kiện chính hãng và giải pháp workstation chuyên nghiệp. Hỗ trợ lắp ráp, giao hàng toàn quốc, bảo hành tận tâm.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a asp-controller="Products" asp-action="Index"
+                       class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-blue-600 text-white font-semibold shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
+                        Khám phá sản phẩm
+                    </a>
+                    <a asp-controller="Support" asp-action="Index"
+                       class="inline-flex items-center justify-center px-6 py-3 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                        Tư vấn miễn phí
+                    </a>
+                </div>
+                <dl class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
+                    <div class="bg-white/70 backdrop-blur border border-blue-100 rounded-2xl p-4 shadow-sm">
+                        <dt class="text-sm text-gray-500">Sản phẩm đang bán</dt>
+                        <dd class="text-2xl font-bold text-gray-900">@Model.TotalProductCount.ToString("N0")</dd>
+                    </div>
+                    <div class="bg-white/70 backdrop-blur border border-blue-100 rounded-2xl p-4 shadow-sm">
+                        <dt class="text-sm text-gray-500">Đơn hàng xử lý</dt>
+                        <dd class="text-2xl font-bold text-gray-900">+5.2K</dd>
+                    </div>
+                    <div class="bg-white/70 backdrop-blur border border-blue-100 rounded-2xl p-4 shadow-sm">
+                        <dt class="text-sm text-gray-500">Đánh giá hài lòng</dt>
+                        <dd class="text-2xl font-bold text-gray-900">4.9/5 ⭐</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="relative">
+                <div class="absolute -inset-4 bg-gradient-to-tr from-blue-200/70 to-blue-500/40 blur-2xl rounded-3xl"></div>
+                <div class="relative bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-24 h-24 rounded-2xl overflow-hidden bg-blue-50 flex-shrink-0 shadow-md">
+                            <img src="~/uploads/products/laptops/dell-xps-13-9315.jpg" alt="Dell XPS 13 9315" class="w-full h-full object-contain" />
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider">Ultrabook</p>
+                            <h3 class="text-xl font-semibold text-gray-900">Dell XPS 13 9315</h3>
+                            <p class="text-sm text-gray-500">Chip Intel Core i7, màn hình InfinityEdge</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-blue-50/60 rounded-2xl p-3 text-sm">
+                            <p class="text-gray-500">PC Gaming</p>
+                            <p class="font-semibold text-gray-900">RTX 4090 Series</p>
+                        </div>
+                        <div class="bg-blue-50/60 rounded-2xl p-3 text-sm">
+                            <p class="text-gray-500">Workstation</p>
+                            <p class="font-semibold text-gray-900">Render 8K, CAD/CAM</p>
+                        </div>
+                        <div class="bg-blue-50/60 rounded-2xl p-3 text-sm">
+                            <p class="text-gray-500">Linh kiện</p>
+                            <p class="font-semibold text-gray-900">DDR5 6000MHz, NVMe Gen4</p>
+                        </div>
+                        <div class="bg-blue-50/60 rounded-2xl p-3 text-sm">
+                            <p class="text-gray-500">Phụ kiện</p>
+                            <p class="font-semibold text-gray-900">Logitech, Razer, Corsair</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">Danh mục nổi bật</h2>
+                <p class="text-gray-500 mt-1">Chọn danh mục phù hợp với nhu cầu của bạn.</p>
+            </div>
+            <a asp-controller="Products" asp-action="Index" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700 transition">
+                Xem tất cả sản phẩm
+                <span>→</span>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach (var category in Model.Categories.Take(8))
+            {
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="@category.Slug"
+                   class="group bg-gradient-to-br from-white via-blue-50/40 to-white border border-blue-100 rounded-3xl shadow-md hover:shadow-xl transition overflow-hidden">
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition">@category.Name</h3>
+                            <span class="text-xs font-medium text-blue-600 bg-blue-100 px-3 py-1 rounded-full">@category.ProductCount sản phẩm</span>
+                        </div>
+                        <div class="rounded-2xl overflow-hidden bg-blue-100/60 aspect-[4/3]">
+                            <img src="@category.ImageUrl" alt="@category.Name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.FeaturedProducts.Any())
+{
+    <section class="py-16 bg-gradient-to-b from-blue-50/60 to-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Flash Deal - Giảm giá sốc</h2>
+                    <p class="text-gray-500 mt-1">Săn ngay sản phẩm hot với mức giảm hấp dẫn.</p>
+                </div>
+                <a asp-controller="Products" asp-action="Index" asp-route-sortOrder="price-desc" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700 transition">
+                    Xem thêm deal khác →
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach (var product in Model.FeaturedProducts.Take(4))
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.NewArrivals.Any())
+{
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Hàng mới về</h2>
+                    <p class="text-gray-500 mt-1">Những sản phẩm vừa cập bến tại TVS Computer.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach (var product in Model.NewArrivals.Take(4))
+                {
+                    @await Html.PartialAsync("_ProductCard", product)
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <h2 class="text-2xl font-bold">Kho PC Gaming & Workstation</h2>
+                <p class="text-slate-300 mt-2">Chọn cấu hình tối ưu cho nhu cầu chiến game, đồ họa, AI & Render.</p>
+            </div>
+            <div class="flex gap-3">
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-gaming"
+                   class="inline-flex items-center px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold transition">
+                    Xem PC Gaming
+                </a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="pc-workstation"
+                   class="inline-flex items-center px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-semibold transition">
+                    Xem Workstation
+                </a>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white/10 backdrop-blur border border-white/10 rounded-3xl p-6 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Laptop & PC Gaming</h3>
+                    <span class="text-xs bg-blue-500/20 text-blue-100 px-3 py-1 rounded-full uppercase tracking-wide">Hiệu năng tối đa</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    @foreach (var product in Model.GamingHighlights.Take(4))
+                    {
+                        ViewData["ShowAddToCart"] = false;
+                        @await Html.PartialAsync("_ProductCard", product)
+                    }
+                    @{
+                        ViewData.Remove("ShowAddToCart");
+                    }
+                </div>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/10 rounded-3xl p-6 space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Workstation & Sáng tạo nội dung</h3>
+                    <span class="text-xs bg-emerald-500/20 text-emerald-100 px-3 py-1 rounded-full uppercase tracking-wide">Ổn định & Bền bỉ</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    @foreach (var product in Model.WorkstationHighlights.Take(4))
+                    {
+                        ViewData["ShowAddToCart"] = false;
+                        @await Html.PartialAsync("_ProductCard", product)
+                    }
+                    @{
+                        ViewData.Remove("ShowAddToCart");
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-blue-50 rounded-3xl p-6 border border-blue-100">
+                <div class="text-3xl mb-3">💳</div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Trả góp 0% - Duyệt nhanh</h3>
+                <p class="text-gray-500 text-sm">Hỗ trợ trả góp thẻ tín dụng, thủ tục online, duyệt trong 5 phút.</p>
+            </div>
+            <div class="bg-blue-50 rounded-3xl p-6 border border-blue-100">
+                <div class="text-3xl mb-3">🚚</div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Giao hàng toàn quốc</h3>
+                <p class="text-gray-500 text-sm">Đóng gói chống sốc, giao nhanh 2h nội thành, 24-48h liên tỉnh.</p>
+            </div>
+            <div class="bg-blue-50 rounded-3xl p-6 border border-blue-100">
+                <div class="text-3xl mb-3">🛠️</div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Bảo hành tận nơi</h3>
+                <p class="text-gray-500 text-sm">Đội ngũ kỹ thuật TVS Computer luôn sẵn sàng hỗ trợ từ xa & tại nhà.</p>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,274 @@
+@model WebElectrics.Models.Cart.CartPageViewModel
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var success = TempData["CartSuccess"] as string;
+    var error = TempData["CartError"] as string;
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/30 to-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-blue-600">Trang chủ</a>
+            <span>›</span>
+            <span class="text-gray-700">Giỏ hàng</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-8">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-2xl font-bold text-gray-900">Giỏ hàng của bạn</h1>
+                    <span class="text-sm text-gray-500">@Model.Summary.ItemsCount sản phẩm</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(success))
+                {
+                    <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-700">
+                        <div class="font-semibold">@success</div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-600">
+                        <div class="font-semibold">@error</div>
+                    </div>
+                }
+
+                @if (!Model.Items.Any())
+                {
+                    <div class="bg-white border border-blue-100 rounded-3xl p-12 text-center shadow-inner">
+                        <div class="text-5xl mb-4">🛒</div>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Giỏ hàng trống</h2>
+                        <p class="text-gray-500 mb-6">Hãy thêm sản phẩm vào giỏ và quay lại đây để thanh toán.</p>
+                        <a asp-controller="Products" asp-action="Index" class="inline-flex items-center px-5 py-3 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-white border border-blue-50 rounded-3xl shadow-xl">
+                        <ul class="divide-y divide-gray-100">
+                            @foreach (var item in Model.Items)
+                            {
+                                <li class="p-6 flex flex-col md:flex-row md:items-center gap-4">
+                                    <div class="flex items-start gap-4 flex-1">
+                                        <a asp-controller="Products" asp-action="Detail" asp-route-slug="@item.ProductSlug" class="w-24 h-24 flex-shrink-0 rounded-2xl overflow-hidden border border-gray-100">
+                                            <img src="@item.ThumbnailUrl" alt="@item.ProductName" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                                        </a>
+                                        <div class="space-y-2">
+                                            <a asp-controller="Products" asp-action="Detail" asp-route-slug="@item.ProductSlug" class="text-lg font-semibold text-gray-900 hover:text-blue-600 transition">
+                                                @item.ProductName
+                                            </a>
+                                            <div class="text-sm text-gray-500">@item.AvailabilityMessage</div>
+                                            <div class="flex items-center gap-3 text-sm text-gray-400">
+                                                <span>Mã sản phẩm: @item.ProductId.ToString().Substring(0, 8).ToUpperInvariant()</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-6">
+                                        <div class="text-right sm:text-left">
+                                            <div class="text-lg font-semibold text-red-600">@item.UnitPrice.ToString("N0")₫</div>
+                                            <div class="text-sm text-gray-500">Tạm tính: @item.TotalPrice.ToString("N0")₫</div>
+                                        </div>
+
+                                        <div class="flex items-center gap-4">
+                                            <form asp-action="Update" method="post" class="flex items-center gap-2">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                <div class="flex items-center border rounded-2xl overflow-hidden">
+                                                    <button type="button" class="px-3 py-2 text-gray-500 hover:text-blue-600" onclick="updateQuantity(this, -1)">−</button>
+                                                    <input type="number" name="quantity" value="@item.Quantity" min="1" class="w-16 text-center border-x border-gray-100 py-2 focus:outline-none" />
+                                                    <button type="button" class="px-3 py-2 text-gray-500 hover:text-blue-600" onclick="updateQuantity(this, 1)">+</button>
+                                                </div>
+                                                <button type="submit" class="px-3 py-2 rounded-xl text-sm font-semibold text-blue-600 hover:bg-blue-50 transition">
+                                                    Cập nhật
+                                                </button>
+                                            </form>
+
+                                            <form asp-action="Remove" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                <button type="submit" class="text-sm font-semibold text-red-500 hover:text-red-600 transition">
+                                                    Xóa
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <a asp-controller="Products" asp-action="Index" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline">
+                            ← Tiếp tục mua sắm
+                        </a>
+                        @if (Model.IsAuthenticated)
+                        {
+                            <form asp-action="Clear" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="text-sm text-gray-500 hover:text-red-500 font-semibold">
+                                    Xóa tất cả
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+
+            <aside class="space-y-6">
+                <div class="bg-white border border-blue-50 rounded-3xl shadow-xl p-6 space-y-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900">Mã ưu đãi phù hợp</h2>
+                            <p class="text-sm text-gray-500">Chọn mã bên dưới để áp dụng cho đơn hàng của bạn.</p>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Summary.AppliedPromotionCode))
+                        {
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold uppercase tracking-widest">
+                                Đã áp dụng @Model.Summary.AppliedPromotionCode
+                            </span>
+                        }
+                    </div>
+
+                @if (!Model.AvailableCoupons.Any())
+                {
+                    <div class="rounded-2xl border border-dashed border-blue-200 bg-blue-50/50 px-4 py-3 text-sm text-blue-700">
+                        Hiện chưa có mã giảm giá phù hợp với giá trị đơn hàng này. Hãy tiếp tục mua sắm để nhận ưu đãi.
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="ApplyCoupon" method="post" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                            @foreach (var coupon in Model.AvailableCoupons)
+                            {
+                                var disabledClass = coupon.IsDisabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:border-blue-400";
+                                <label class="block rounded-2xl border-2 border-blue-100 bg-blue-50/40 p-4 transition @disabledClass">
+                                    <div class="flex items-start gap-3">
+                                        <input type="radio" name="couponCode" value="@coupon.Code" class="mt-1.5 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                                               @(coupon.IsSelected ? "checked" : null)
+                                               @(coupon.IsDisabled ? "disabled" : null) />
+                                        <div class="flex-1 space-y-1">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-sm font-semibold text-blue-600 uppercase tracking-wider">@coupon.Code</span>
+                                                <span class="text-sm font-semibold text-gray-900">@coupon.Name</span>
+                                                @if (coupon.IsFreeShipping)
+                                                {
+                                                    <span class="text-xs font-semibold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">Freeship</span>
+                                                }
+                                            </div>
+                                            <p class="text-sm text-gray-600">@coupon.BenefitText</p>
+                                            <p class="text-xs text-gray-400">@coupon.SavingsPreview</p>
+                                            @if (!string.IsNullOrWhiteSpace(coupon.Description))
+                                            {
+                                                <p class="text-xs text-gray-400">@coupon.Description</p>
+                                            }
+                                            @if (coupon.MinimumOrderAmount.HasValue)
+                                            {
+                                                <p class="text-xs text-gray-400">Áp dụng cho đơn từ @coupon.MinimumOrderAmount.Value.ToString("N0")₫</p>
+                                            }
+                                            @if (coupon.IsDisabled && !string.IsNullOrWhiteSpace(coupon.DisabledReason))
+                                            {
+                                                <p class="text-xs text-red-500">@coupon.DisabledReason</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button type="submit" name="intent" value="apply" class="px-5 py-2.5 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                                Áp dụng mã
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(Model.Summary.AppliedPromotionCode))
+                            {
+                                <button type="submit" name="intent" value="clear" class="px-5 py-2.5 rounded-2xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition">
+                                    Bỏ mã hiện tại
+                                </button>
+                            }
+                            @if (!Model.IsAuthenticated)
+                            {
+                                <span class="text-xs text-gray-400">Đăng nhập để sử dụng mã ưu đãi.</span>
+                            }
+                        </div>
+                    </form>
+                }
+                </div>
+
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Tóm tắt đơn hàng</h2>
+                    <div class="space-y-3 text-sm text-gray-600">
+                        <div class="flex justify-between">
+                            <span>Tạm tính</span>
+                            <span class="font-semibold text-gray-900">@Model.Summary.Subtotal.ToString("N0")₫</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Giảm giá</span>
+                            <span class="text-green-600 font-semibold">-@Model.Summary.DiscountAmount.ToString("N0")₫</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Phí vận chuyển</span>
+                            <span class="font-semibold @(Model.Summary.ShippingFee == 0 ? "text-green-600" : "text-gray-900")">
+                                @(Model.Summary.ShippingFee == 0 ? "Miễn phí" : $"{Model.Summary.ShippingFee.ToString("N0")}₫")
+                            </span>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Summary.DiscountLabel))
+                    {
+                        <div class="rounded-2xl bg-blue-50 border border-blue-100 px-4 py-3 text-sm text-blue-700">
+                            Ưu đãi: @Model.Summary.DiscountLabel
+                            @if (!string.IsNullOrWhiteSpace(Model.Summary.AppliedPromotionCode))
+                            {
+                                <span class="font-semibold uppercase tracking-widest ml-1">@Model.Summary.AppliedPromotionCode</span>
+                            }
+                        </div>
+                    }
+                    <div class="border-t border-gray-200 pt-4 flex justify-between items-center">
+                        <span class="text-lg font-semibold text-gray-900">Thành tiền</span>
+                        <span class="text-2xl font-bold text-red-600">@Model.Summary.GrandTotal.ToString("N0")₫</span>
+                    </div>
+                    <p class="text-xs text-gray-400">* Đã bao gồm thuế VAT (nếu có)</p>
+
+                    <a asp-controller="Checkout" asp-action="Index" class="block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-2xl shadow-lg transition">
+                        Tiến hành thanh toán
+                    </a>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-semibold text-blue-700">Ưu đãi khi mua hàng</h3>
+                    <ul class="text-sm text-blue-900 space-y-2">
+                        <li class="flex items-start gap-2">
+                            <span class="mt-1">🚚</span>
+                            <span>Miễn phí vận chuyển đơn từ 5.000.000₫</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-1">💳</span>
+                            <span>Hỗ trợ trả góp 0% qua thẻ tín dụng</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="mt-1">🛡️</span>
+                            <span>Bảo hành chính hãng, đổi mới trong 7 ngày</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function updateQuantity(button, delta) {
+            const input = button.closest('form').querySelector('input[name="quantity"]');
+            if (!input) return;
+            const current = parseInt(input.value) || 1;
+            const next = Math.max(1, current + delta);
+            input.value = next;
+        }
+    </script>
+}
+
+

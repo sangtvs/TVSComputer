@@ -1,0 +1,54 @@
+@model dynamic
+@using System.Text.Json
+
+<script>
+    (() => {
+        const modal = document.getElementById('reviewFlagModal');
+        if (!modal) {
+            return;
+        }
+
+        const body = document.body;
+        const form = document.getElementById('reviewFlagForm');
+        const reviewIdInput = document.getElementById('flagReviewId');
+        const returnUrlInput = document.getElementById('flagReturnUrl');
+        const reasonField = form.querySelector('textarea[name="FlagReason"]');
+        const openButtons = document.querySelectorAll('[data-open-flag]');
+        const closeButtons = modal.querySelectorAll('[data-close-flag]');
+        const defaultReturnUrl = @Html.Raw(JsonSerializer.Serialize(Model.returnUrl ?? ""));
+
+        const openModal = (reviewId, reviewTitle) => {
+            reviewIdInput.value = reviewId;
+            returnUrlInput.value = defaultReturnUrl;
+            reasonField.value = '';
+            modal.classList.remove('hidden');
+            body.classList.add('overflow-hidden');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            body.classList.remove('overflow-hidden');
+            form.reset();
+        };
+
+        openButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                openModal(button.dataset.reviewId, button.dataset.reviewTitle);
+            });
+        });
+
+        closeButtons.forEach(button => button.addEventListener('click', closeModal));
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

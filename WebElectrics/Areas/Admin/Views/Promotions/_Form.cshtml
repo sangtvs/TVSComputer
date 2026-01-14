@@ -1,0 +1,111 @@
+@model WebElectrics.Models.Admin.Promotions.PromotionUpsertViewModel
+@using System.Globalization
+
+@{
+    var currencyCulture = new CultureInfo("en-US");
+    var discountDisplay = Model.DiscountValue > 0
+        ? Model.DiscountValue.ToString("N0", currencyCulture)
+        : string.Empty;
+    var minOrderDisplay = Model.MinimumOrderAmount.HasValue && Model.MinimumOrderAmount.Value > 0
+        ? Model.MinimumOrderAmount.Value.ToString("N0", currencyCulture)
+        : string.Empty;
+    var startValue = Model.StartDate.ToLocalTime().ToString("yyyy-MM-ddTHH:mm");
+    var endValue = Model.EndDate.ToLocalTime().ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="space-y-6">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="space-y-2">
+                <label asp-for="Name" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="Name" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Tên chiến dịch khuyến mãi" />
+                <span asp-validation-for="Name" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="Code" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="Code" class="w-full uppercase rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Ví dụ: WELCOME2025" />
+                <span asp-validation-for="Code" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="DiscountType" class="text-sm font-semibold text-slate-700"></label>
+                <select asp-for="DiscountType" asp-items="Model.DiscountTypeOptions" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"></select>
+                <span asp-validation-for="DiscountType" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="DiscountValue" class="text-sm font-semibold text-slate-700"></label>
+                <input type="text"
+                       inputmode="numeric"
+                       data-price-input
+                       data-target="DiscountValue"
+                       value="@discountDisplay"
+                       class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                       placeholder="Ví dụ: 500,000" />
+                <input type="hidden" asp-for="DiscountValue" value="@(Model.DiscountValue > 0 ? Model.DiscountValue.ToString("0", CultureInfo.InvariantCulture) : string.Empty)" />
+                <span class="text-xs text-slate-400">Phần trăm sẽ tự động cắt tròn khi lưu.</span>
+                <span asp-validation-for="DiscountValue" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="MinimumOrderAmount" class="text-sm font-semibold text-slate-700"></label>
+                <input type="text"
+                       inputmode="numeric"
+                       data-price-input
+                       data-target="MinimumOrderAmount"
+                       value="@minOrderDisplay"
+                       class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                       placeholder="Ví dụ: 1,000,000" />
+                <input type="hidden" asp-for="MinimumOrderAmount" value="@(Model.MinimumOrderAmount.HasValue ? Model.MinimumOrderAmount.Value.ToString("0", CultureInfo.InvariantCulture) : string.Empty)" />
+                <span asp-validation-for="MinimumOrderAmount" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="MaxUsage" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="MaxUsage" type="number" min="1" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Không giới hạn nếu để trống" />
+                <span asp-validation-for="MaxUsage" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="StartDate" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="StartDate" type="datetime-local" value="@startValue" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                <span asp-validation-for="StartDate" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="EndDate" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="EndDate" type="datetime-local" value="@endValue" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                <span asp-validation-for="EndDate" class="text-xs text-red-500"></span>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="space-y-2">
+                <label asp-for="IsForFirstPurchase" class="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                    <input asp-for="IsForFirstPurchase" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    Áp dụng cho đơn hàng đầu tiên
+                </label>
+                <span asp-validation-for="IsForFirstPurchase" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="IsActive" class="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                    <input asp-for="IsActive" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    Kích hoạt ngay sau khi lưu
+                </label>
+                <span asp-validation-for="IsActive" class="text-xs text-red-500"></span>
+            </div>
+            <div class="space-y-2">
+                <label asp-for="RequiredCompletedOrders" class="text-sm font-semibold text-slate-700"></label>
+                <input asp-for="RequiredCompletedOrders" type="number" min="0" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Số đơn tối thiểu khách đã hoàn tất" />
+                <span asp-validation-for="RequiredCompletedOrders" class="text-xs text-red-500"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <label asp-for="Description" class="mb-2 block text-sm font-semibold text-slate-700"></label>
+            <textarea asp-for="Description" rows="4" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Mô tả ngắn gọn nội dung khuyến mãi"></textarea>
+            <span asp-validation-for="Description" class="text-xs text-red-500"></span>
+        </div>
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <label asp-for="Conditions" class="mb-2 block text-sm font-semibold text-slate-700"></label>
+            <textarea asp-for="Conditions" rows="4" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="Các điều kiện áp dụng, lưu ý cho khách hàng"></textarea>
+            <span asp-validation-for="Conditions" class="text-xs text-red-500"></span>
+        </div>
+    </div>
+</div>

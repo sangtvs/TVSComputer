@@ -1,0 +1,161 @@
+<script>
+    (() => {
+        const modal = document.getElementById('orderStatusModal');
+        if (!modal) {
+            return;
+        }
+
+        const body = document.body;
+        const form = modal.querySelector('form');
+        const orderIdInput = document.getElementById('statusOrderId');
+        const returnUrlInput = document.getElementById('statusReturnUrl');
+        const orderNumberEl = document.getElementById('statusOrderNumber');
+        const currentStateEl = document.getElementById('statusCurrentState');
+        const selectEl = document.getElementById('statusSelect');
+        const noteWrapper = document.getElementById('statusNoteWrapper');
+        const noteInput = document.getElementById('statusNote');
+        const alertEl = document.getElementById('statusNoOptionAlert');
+        const descriptionEl = document.getElementById('statusOptionDescription');
+
+        let currentOptions = [];
+
+        const safeParse = (value) => {
+            if (!value) {
+                return [];
+            }
+            try {
+                return JSON.parse(value);
+            } catch (error) {
+                console.error('Không thể parse status options', error);
+                return [];
+            }
+        };
+
+        const renderOptions = () => {
+            selectEl.innerHTML = '';
+
+            if (!currentOptions.length) {
+                selectEl.disabled = true;
+                alertEl.textContent = 'Đơn hàng này không thể thay đổi trạng thái.';
+                alertEl.classList.remove('hidden');
+                descriptionEl.textContent = '';
+                noteWrapper.classList.add('hidden');
+                return;
+            }
+
+            alertEl.classList.add('hidden');
+            selectEl.disabled = false;
+
+            currentOptions.forEach((option, index) => {
+                const opt = document.createElement('option');
+                opt.value = option.value;
+                opt.textContent = option.label;
+                if (index === 0) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+
+            updateSelection();
+        };
+
+        const updateSelection = () => {
+            const selectedValue = selectEl.value;
+            const option = currentOptions.find((o) => o.value === selectedValue);
+
+            if (!option) {
+                descriptionEl.textContent = '';
+                noteWrapper.classList.add('hidden');
+                noteInput.required = false;
+                return;
+            }
+
+            descriptionEl.textContent = option.description || '';
+            const requiresNote = Boolean(option.requiresNote);
+            noteWrapper.classList.toggle('hidden', !requiresNote);
+            noteInput.required = requiresNote;
+
+            if (!requiresNote) {
+                noteInput.value = '';
+            }
+        };
+
+        const openModal = (data) => {
+            orderIdInput.value = data.orderId;
+            orderNumberEl.textContent = `#${data.orderNumber}`;
+            currentStateEl.textContent = data.statusLabel || data.currentStatus || '—';
+            currentOptions = data.options || [];
+            renderOptions();
+            modal.classList.remove('hidden');
+            body.classList.add('overflow-hidden');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            body.classList.remove('overflow-hidden');
+            form.reset();
+            descriptionEl.textContent = '';
+            alertEl.classList.add('hidden');
+            noteWrapper.classList.add('hidden');
+            noteInput.required = false;
+            currentOptions = [];
+        };
+
+        document.querySelectorAll('[data-action="open-status-modal"]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const options = safeParse(button.dataset.statusOptions);
+                openModal({
+                    orderId: button.dataset.orderId,
+                    orderNumber: button.dataset.orderNumber,
+                    currentStatus: button.dataset.currentStatus,
+                    statusLabel: button.dataset.statusLabel,
+                    options
+                });
+            });
+        });
+
+        modal.querySelectorAll('[data-close-modal]').forEach((button) => {
+            button.addEventListener('click', closeModal);
+        });
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        selectEl.addEventListener('change', updateSelection);
+
+        form.addEventListener('submit', (event) => {
+            if (!currentOptions.length) {
+                event.preventDefault();
+                alertEl.textContent = 'Không có trạng thái hợp lệ để cập nhật.';
+                alertEl.classList.remove('hidden');
+                return;
+            }
+
+            const selectedValue = selectEl.value;
+            const option = currentOptions.find((o) => o.value === selectedValue);
+            if (!option) {
+                event.preventDefault();
+                alertEl.textContent = 'Vui lòng chọn trạng thái hợp lệ.';
+                alertEl.classList.remove('hidden');
+                return;
+            }
+
+            if (option.requiresNote && !noteInput.value.trim()) {
+                event.preventDefault();
+                alertEl.textContent = 'Ghi chú bắt buộc cho thao tác này.';
+                alertEl.classList.remove('hidden');
+                noteInput.focus();
+                return;
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

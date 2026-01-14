@@ -1,0 +1,24 @@
+<div id="productDeleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 py-6">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900">Xóa sản phẩm</h3>
+                <p class="mt-1 text-sm text-slate-500">Hành động không thể hoàn tác, hãy kiểm tra kỹ.</p>
+            </div>
+            <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" data-close-product-delete>
+                ✕
+            </button>
+        </div>
+        <form asp-area="Admin" asp-controller="Products" asp-action="Delete" method="post" class="px-6 py-6 space-y-5" id="productDeleteForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="productDeleteId" />
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                Sản phẩm <span class="font-semibold text-amber-800" id="productDeleteName">—</span> sẽ bị xóa khỏi hệ thống nếu không có đơn hàng liên quan.
+            </div>
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50" data-close-product-delete>Hủy</button>
+                <button type="submit" class="rounded-2xl bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-red-700">Xóa</button>
+            </div>
+        </form>
+    </div>
+</div>

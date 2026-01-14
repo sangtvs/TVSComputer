@@ -1,0 +1,296 @@
+@model WebElectrics.Models.Admin.Promotions.PromotionReportViewModel
+@using System.Globalization
+@using System.Text.Json
+
+@{
+    var culture = new CultureInfo("vi-VN");
+    Func<decimal, string> formatCurrency = value => string.Format(culture, "{0:C0}", value);
+    Func<DateTimeOffset, string> formatDateTime = value => value.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+    Func<DateOnly, string> formatDate = value => value.ToString("dd/MM");
+
+    var chartLabels = Model.DailyUsage.Select(item => formatDate(item.Date)).ToArray();
+    var chartOrderData = Model.DailyUsage.Select(item => item.OrdersCount).ToArray();
+    var chartRevenueData = Model.DailyUsage.Select(item => item.Revenue).ToArray();
+
+    var chartConfig = new
+    {
+        labels = chartLabels,
+        orderData = chartOrderData,
+        revenueData = chartRevenueData
+    };
+}
+
+<div class="space-y-8">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-semibold text-slate-900">@Model.Name</h1>
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @Model.StatusBadgeClass">@Model.StatusLabel</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                    <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 font-semibold uppercase tracking-wide text-slate-600">@Model.Code</span>
+                    <span>Hiệu lực: <strong class="text-slate-900">@formatDateTime(Model.StartDate)</strong> → <strong class="text-slate-900">@formatDateTime(Model.EndDate)</strong></span>
+                    <span>Loại: <strong class="text-slate-900">@Model.DiscountDescription</strong></span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="text-sm text-slate-600">@Model.Description</p>
+                }
+            </div>
+
+            <div class="flex flex-col gap-2 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 text-sm text-slate-600">
+                <div><span class="font-semibold text-slate-700">Điều kiện đơn tối thiểu:</span> @(Model.MinimumOrderAmount.HasValue ? formatCurrency(Model.MinimumOrderAmount.Value) : "Không giới hạn")</div>
+                <div><span class="font-semibold text-slate-700">Giới hạn lượt sử dụng:</span> @(Model.MaxUsage.HasValue ? Model.MaxUsage.Value.ToString("N0", culture) : "Không giới hạn")</div>
+                <div><span class="font-semibold text-slate-700">Lượt còn lại:</span> @(Model.RemainingUsage.HasValue ? Model.RemainingUsage.Value.ToString("N0", culture) : "Khả dụng vô hạn")</div>
+                @if (Model.IsForFirstPurchase)
+                {
+                    <div><span class="font-semibold text-purple-600">Chỉ áp dụng cho đơn đầu tiên</span></div>
+                }
+                @if (Model.RequiredCompletedOrders.HasValue && Model.RequiredCompletedOrders > 0)
+                {
+                    <div><span class="font-semibold text-amber-600">Yêu cầu ≥ @Model.RequiredCompletedOrders đơn hoàn tất trước đó</span></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Conditions))
+                {
+                    <div class="text-xs text-slate-500">Ghi chú: @Model.Conditions</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">Tổng đơn hàng áp dụng</p>
+            <p class="mt-2 text-3xl font-semibold text-slate-900">@Model.TotalOrders</p>
+            <p class="mt-2 text-xs text-slate-400">Bao gồm cả đơn đang chờ, đã hủy</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">Đơn đã thanh toán</p>
+            <p class="mt-2 text-3xl font-semibold text-emerald-600">@Model.PaidOrders</p>
+            <p class="mt-2 text-xs text-slate-400">Đơn có trạng thái thanh toán = Đã thanh toán</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">Doanh thu mang về</p>
+            <p class="mt-2 text-3xl font-semibold text-blue-600">@formatCurrency(Model.TotalRevenue)</p>
+            <p class="mt-2 text-xs text-slate-400">Tính trên các đơn đã thanh toán</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">Tổng ưu đãi đã giảm</p>
+            <p class="mt-2 text-3xl font-semibold text-rose-600">@formatCurrency(Model.TotalDiscountGiven)</p>
+            <p class="mt-2 text-xs text-slate-400">Giá trị chiết khấu phản ánh trên đơn</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Biểu đồ lượt dùng theo ngày</h2>
+                    <p class="text-sm text-slate-500">Theo dõi số đơn và doanh thu 14 ngày gần nhất</p>
+                </div>
+            </div>
+            <div class="px-6 py-6">
+                <canvas id="promotion-usage-chart" height="240"></canvas>
+            </div>
+        </div>
+        <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Top khách hàng sử dụng khuyến mãi</h2>
+                    <p class="text-sm text-slate-500">Theo tổng doanh thu đóng góp</p>
+                </div>
+            </div>
+            <div class="px-6 py-6">
+                @if (Model.TopCustomers.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-3">Khách hàng</th>
+                                    <th class="px-4 py-3 text-right">Số đơn</th>
+                                    <th class="px-4 py-3 text-right">Doanh thu</th>
+                                    <th class="px-4 py-3 text-right">Giảm giá</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                @foreach (var customer in Model.TopCustomers)
+                                {
+                                    <tr class="hover:bg-slate-50 transition">
+                                        <td class="px-4 py-3">
+                                            <div class="font-semibold text-slate-900">@customer.CustomerName</div>
+                                            <div class="text-xs text-slate-500">@customer.CustomerEmail</div>
+                                        </td>
+                                        <td class="px-4 py-3 text-right font-semibold">@customer.OrdersCount</td>
+                                        <td class="px-4 py-3 text-right font-semibold text-slate-900">@formatCurrency(customer.TotalRevenue)</td>
+                                        <td class="px-4 py-3 text-right text-rose-600">@formatCurrency(customer.TotalDiscount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="flex flex-col items-center justify-center gap-2 py-10 text-center text-slate-400">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
+                        </svg>
+                        <p class="text-sm">Chưa có khách hàng nào áp dụng khuyến mãi này.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+            <div>
+                <h2 class="text-lg font-semibold text-slate-900">Đơn hàng gần nhất sử dụng khuyến mãi</h2>
+                <p class="text-sm text-slate-500">Tối đa 20 đơn mới nhất theo thời gian</p>
+            </div>
+        </div>
+        <div class="px-6 py-6">
+            @if (Model.RecentOrders.Any())
+            {
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-4 py-3">Mã đơn</th>
+                                <th class="px-4 py-3">Khách hàng</th>
+                                <th class="px-4 py-3 text-right">Tổng tiền</th>
+                                <th class="px-4 py-3 text-right">Giảm</th>
+                                <th class="px-4 py-3">Thanh toán</th>
+                                <th class="px-4 py-3">Trạng thái đơn</th>
+                                <th class="px-4 py-3">Ngày tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="px-4 py-3 font-semibold text-slate-900">@order.OrderNumber</td>
+                                    <td class="px-4 py-3">
+                                        <div class="font-semibold text-slate-900">@order.CustomerName</div>
+                                        <div class="text-xs text-slate-500">@order.CustomerEmail</div>
+                                    </td>
+                                    <td class="px-4 py-3 text-right font-semibold text-slate-900">@formatCurrency(order.TotalAmount)</td>
+                                    <td class="px-4 py-3 text-right text-rose-600">@formatCurrency(order.DiscountAmount)</td>
+                                    <td class="px-4 py-3">
+                                        <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">@order.PaymentStatus</span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">@order.OrderStatus</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-slate-500">@formatDateTime(order.CreatedAt)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="flex flex-col items-center justify-center gap-2 py-12 text-center text-slate-400">
+                    <svg class="h-9 w-9" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M5 11h14M7 15h10M9 19h6" />
+                    </svg>
+                    <p class="text-sm">Chưa ghi nhận đơn hàng nào sử dụng khuyến mãi này.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            const chartConfig = @Html.Raw(JsonSerializer.Serialize(chartConfig, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            const canvas = document.getElementById('promotion-usage-chart');
+            if (!canvas) {
+                return;
+            }
+
+            const context = canvas.getContext('2d');
+            const gradient = context.createLinearGradient(0, 0, 0, 240);
+            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.35)');
+            gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+            new Chart(context, {
+                type: 'line',
+                data: {
+                    labels: chartConfig.labels,
+                    datasets: [
+                        {
+                            label: 'Số đơn',
+                            data: chartConfig.orderData,
+                            borderColor: '#2563EB',
+                            backgroundColor: gradient,
+                            tension: 0.35,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#1D4ED8'
+                        },
+                        {
+                            label: 'Doanh thu (VNĐ)',
+                            data: chartConfig.revenueData,
+                            borderColor: '#10B981',
+                            borderWidth: 2,
+                            tension: 0.35,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (value) => Math.round(value).toLocaleString('vi-VN')
+                            }
+                        },
+                        y1: {
+                            beginAtZero: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            ticks: {
+                                callback: (value) => Number(value).toLocaleString('vi-VN')
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y;
+                                    if (context.dataset.label === 'Doanh thu (VNĐ)') {
+                                        return `${label}: ${Number(value).toLocaleString('vi-VN')}₫`;
+                                    }
+                                    return `${label}: ${value}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}
+

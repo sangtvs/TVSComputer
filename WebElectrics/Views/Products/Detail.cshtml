@@ -1,0 +1,622 @@
+@model WebElectrics.Models.Products.ProductDetailViewModel
+@using System.Linq
+@{
+    ViewData["Title"] = Model.Name;
+
+    string GetAvailabilityBadge(WebElectrics.Domain.Enums.ProductAvailabilityStatus status, int stock)
+    {
+        return status switch
+        {
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.InStock when stock > 0 => stock <= 5 ? "Sắp hết" : "Còn hàng",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.OutOfStock => "Hết hàng",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.ComingSoon => "Sắp về",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.Discontinued => "Ngừng kinh doanh",
+            _ => "Đang cập nhật"
+        };
+    }
+
+    string GetAvailabilityClass(WebElectrics.Domain.Enums.ProductAvailabilityStatus status, int stock)
+    {
+        return status switch
+        {
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.InStock when stock > 5 => "bg-green-100 text-green-700",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.InStock when stock > 0 => "bg-yellow-100 text-yellow-700",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.OutOfStock => "bg-red-100 text-red-700",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.ComingSoon => "bg-blue-100 text-blue-700",
+            WebElectrics.Domain.Enums.ProductAvailabilityStatus.Discontinued => "bg-gray-100 text-gray-500",
+            _ => "bg-gray-100 text-gray-500"
+        };
+    }
+
+    decimal GetStarFill(double rating, int starPosition)
+    {
+        if (rating >= starPosition)
+        {
+            return 100m;
+        }
+
+        if (rating + 0.5 >= starPosition)
+        {
+            return 50m;
+        }
+
+        return 0m;
+    }
+}
+
+@section Styles {
+    <style>
+        .rating-star {
+            position: relative;
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .rating-star-base,
+        .rating-star-fill {
+            position: absolute;
+            inset: 0;
+            display: block;
+            font-size: 1.5rem;
+            line-height: 1.5rem;
+        }
+
+        .rating-star-base {
+            color: #d1d5db;
+        }
+
+        .rating-star-fill {
+            color: #facc15;
+            width: var(--fill, 0%);
+            overflow: hidden;
+        }
+    </style>
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/20 to-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-blue-600">Trang chủ</a>
+            <span>›</span>
+            <a asp-controller="Products" asp-action="Index" class="hover:text-blue-600">Sản phẩm</a>
+            @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+            {
+                <span>›</span>
+                <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" class="hover:text-blue-600">@Model.CategoryName</a>
+            }
+            <span>›</span>
+            <span class="text-gray-700">@Model.Name</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div>
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl overflow-hidden">
+                    <div class="relative">
+                        @{
+                            var mainImage = Model.Images.FirstOrDefault();
+                        }
+                        <img src="@(mainImage?.Url ?? "/uploads/products/placeholder.svg")" alt="@Model.Name" class="w-full aspect-square object-cover bg-blue-50" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                        <div class="absolute top-4 left-4 flex items-center gap-2">
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full @GetAvailabilityClass(Model.AvailabilityStatus, Model.StockQty)">
+                                @GetAvailabilityBadge(Model.AvailabilityStatus, Model.StockQty)
+                            </span>
+                            @if (Model.DiscountPercent.HasValue && Model.DiscountPercent > 0)
+                            {
+                                <span class="px-3 py-1 text-xs font-semibold rounded-full bg-red-500 text-white">
+                                    -@Math.Round(Model.DiscountPercent.Value)% 
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    @if (Model.Images.Count > 1)
+                    {
+                        <div class="grid grid-cols-4 gap-3 p-4 bg-white border-t border-blue-50">
+                            @foreach (var img in Model.Images)
+                            {
+                                <div class="border border-blue-100 rounded-2xl overflow-hidden @((img.IsPrimary) ? "ring-2 ring-blue-500" : "")">
+                                    <img src="@img.Url" alt="@Model.Name" class="w-full aspect-square object-cover" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-8 space-y-6">
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                            @Model.BrandName
+                        </span>
+                        <h1 class="text-3xl font-bold text-gray-900">@Model.Name</h1>
+                        <div class="flex items-center gap-4 text-sm text-gray-500">
+                            <span>SKU: @Model.Sku</span>
+                            <span>•</span>
+                            <span>Danh mục: <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" class="text-blue-600 hover:underline">@Model.CategoryName</a></span>
+                        </div>
+                        @if (Model.TotalReviews > 0)
+                        {
+                            <div class="flex items-center gap-3 text-sm text-gray-500">
+                                <span class="flex items-center gap-1 text-yellow-500 font-semibold">
+                                    <span class="text-lg">⭐</span>
+                                    @Model.AverageRating.ToString("0.0")
+                                </span>
+                                <span>(@Model.TotalReviews đánh giá)</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-sm text-gray-400 italic">Chưa có đánh giá</div>
+                        }
+                    </div>
+
+                    <div class="border border-blue-50 rounded-2xl p-6 bg-gradient-to-br from-blue-50 to-white">
+                        <div class="flex items-baseline gap-4">
+                            <span class="text-4xl font-bold text-red-600">@Model.PriceSell.ToString("N0")₫</span>
+                            @if (Model.PriceOriginal > Model.PriceSell)
+                            {
+                                <span class="text-xl text-gray-400 line-through">@Model.PriceOriginal.ToString("N0")₫</span>
+                            }
+                            @if (Model.DiscountPercent.HasValue && Model.DiscountPercent > 0)
+                            {
+                                <span class="px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm font-semibold">-@Math.Round(Model.DiscountPercent.Value)%</span>
+                            }
+                        </div>
+                        <div class="mt-4 text-sm text-gray-600 flex items-center gap-3">
+                            <span>Kho: <strong>@Model.StockQty</strong> sản phẩm</span>
+                            <span>•</span>
+                            <span>Trạng thái: <span class="font-semibold text-blue-600">@GetAvailabilityBadge(Model.AvailabilityStatus, Model.StockQty)</span></span>
+                        </div>
+                    </div>
+
+                    @if (Model.Highlights.Any())
+                    {
+                        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
+                            <h2 class="text-sm font-semibold text-blue-700 uppercase tracking-wider mb-3">Điểm nổi bật</h2>
+                            <ul class="space-y-2 text-sm text-blue-900">
+                                @foreach (var item in Model.Highlights)
+                                {
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1 text-blue-500">✔</span>
+                                        <span>@item</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-controller="Cart" asp-action="Add" method="post" class="space-y-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@Model.ProductId" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Số lượng</label>
+                            <div id="product-quantity-picker" class="flex items-center border rounded-2xl overflow-hidden w-max">
+                                <button type="button" class="px-4 py-3 text-lg text-gray-500 hover:text-blue-600 transition" data-delta="-1">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="@Model.StockQty" class="w-16 text-center border-x border-gray-100 py-3 focus:outline-none" />
+                                <button type="button" class="px-4 py-3 text-lg text-gray-500 hover:text-blue-600 transition" data-delta="1">+</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-2xl shadow-lg transition">
+                                Thêm vào giỏ hàng
+                            </button>
+                            <button type="submit" name="goToCheckout" value="true" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-2xl shadow-lg transition">
+                                Mua ngay
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-gray-100 bg-gray-50">
+                            <span class="text-xl">🚚</span>
+                            <div>
+                                <p class="font-semibold text-gray-800">Giao hàng nhanh</p>
+                                <p>TP.HCM 2h - Toàn quốc 24-48h</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-gray-100 bg-gray-50">
+                            <span class="text-xl">💳</span>
+                            <div>
+                                <p class="font-semibold text-gray-800">Thanh toán linh hoạt</p>
+                                <p>COD, VNPay, chuyển khoản</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-gray-100 bg-gray-50">
+                            <span class="text-xl">🛡️</span>
+                            <div>
+                                <p class="font-semibold text-gray-800">Bảo hành chính hãng</p>
+                                <p>Đổi mới trong 7 ngày</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-8" data-tab-group>
+                    <div class="border-b border-gray-200 mb-6">
+                        <nav class="-mb-px flex gap-6 text-sm font-semibold" role="tablist">
+                            <button type="button" class="pb-4 border-b-2 border-blue-600 text-blue-600 transition-colors" data-tab-target="description" data-tab-active="true">
+                                Mô tả
+                            </button>
+                            <button type="button" class="pb-4 border-b-2 border-transparent text-gray-500 hover:text-blue-600 transition-colors" data-tab-target="specifications">
+                                Thông số kỹ thuật
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="prose prose-blue max-w-none tab-panel" data-tab-panel="description">
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            @Html.Raw(Model.Description)
+                        }
+                        else
+                        {
+                            <p class="text-gray-500">Thông tin chi tiết sản phẩm đang được cập nhật.</p>
+                        }
+                    </div>
+
+                    <div class="tab-panel hidden" data-tab-panel="specifications">
+                        @if (Model.Specifications.Any())
+                        {
+                            <div>
+                                <h2 class="text-xl font-semibold text-gray-900 mb-4">Thông số kỹ thuật</h2>
+                                <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                    @foreach (var spec in Model.Specifications)
+                                    {
+                                        <div class="border border-blue-50 rounded-2xl px-4 py-3 bg-blue-50/40">
+                                            <dt class="text-sm text-blue-700 uppercase tracking-wider font-semibold">@spec.Label</dt>
+                                            <dd class="text-gray-900 font-medium mt-1">@spec.Value</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-sm text-gray-500">Thông số kỹ thuật sẽ được cập nhật sớm.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @{
+            var reviewSuccess = TempData["ReviewSuccess"] as string;
+            var reviewError = TempData["ReviewError"] as string;
+            var otherReviews = Model.CurrentUserReview == null
+                ? Model.Reviews
+                : Model.Reviews.Where(r => r.ReviewId != Model.CurrentUserReview.ReviewId).ToList();
+            var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+        }
+
+        <div class="mt-16">
+            <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Đánh giá từ khách hàng</h2>
+                        <p class="text-sm text-gray-500">
+                            @if (Model.TotalReviews > 0)
+                            {
+                                <span>Trung bình dựa trên @Model.TotalReviews đánh giá đã xác minh.</span>
+                            }
+                            else
+                            {
+                                <span>Chưa có đánh giá nào cho sản phẩm này.</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-4xl font-bold text-yellow-500">@((Model.TotalReviews > 0 ? Model.AverageRating.ToString("0.0") : "--"))</span>
+                            <span class="text-sm text-gray-500">/ 5.0</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                var fill = GetStarFill(Model.AverageRating, i);
+                                <span class="rating-star">
+                                    <span class="rating-star-base">★</span>
+                                    <span class="rating-star-fill" style="--fill:@fill%">★</span>
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(reviewSuccess))
+                {
+                    <div class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                        @reviewSuccess
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(reviewError))
+                {
+                    <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                        @reviewError
+                    </div>
+                }
+
+                @if (Model.CurrentUserReview != null)
+                {
+                    <div class="mb-8 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
+                        <div class="flex items-center justify-between gap-4 mb-3">
+                            <div class="text-sm font-semibold text-blue-700 uppercase tracking-wider">Đánh giá của bạn</div>
+                            <span class="text-xs text-blue-500 bg-white border border-blue-200 rounded-full px-3 py-1">Đã xác minh</span>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="@(!string.IsNullOrWhiteSpace(Model.CurrentUserReview.AvatarUrl) ? Model.CurrentUserReview.AvatarUrl : "/uploads/avatars/default-avatar.svg")" alt="@Model.CurrentUserReview.DisplayName" class="h-12 w-12 rounded-full object-cover border border-white shadow" />
+                                <div>
+                                    <div class="font-semibold text-gray-900">@Model.CurrentUserReview.DisplayName</div>
+                                    <div class="text-xs text-gray-500">@Model.CurrentUserReview.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 text-sm">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    var fill = GetStarFill((double)Model.CurrentUserReview.Rating, i);
+                                    <span class="rating-star">
+                                        <span class="rating-star-base">★</span>
+                                        <span class="rating-star-fill" style="--fill:@fill%">★</span>
+                                    </span>
+                                }
+                                <span class="ml-2 text-gray-500">@Model.CurrentUserReview.Rating.ToString("0.0") sao</span>
+                            </div>
+                            <p class="text-gray-700 leading-relaxed">@Model.CurrentUserReview.Content</p>
+                        </div>
+                    </div>
+                }
+                else if (Model.CanSubmitReview)
+                {
+                    <div class="mb-8 rounded-3xl border border-gray-100 bg-gray-50/60 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Chia sẻ trải nghiệm của bạn</h3>
+                        <form asp-action="SubmitReview" asp-route-slug="@Model.Slug" method="post" class="space-y-5" data-rating-control>
+                            @Html.AntiForgeryToken()
+                            <div class="space-y-2">
+                                <label for="review-rating" class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Đánh giá sao</label>
+                                <div class="flex items-center gap-3" data-rating-display>
+                                    <div class="flex items-center gap-1" data-rating-stars>
+                                        @for (var i = 1; i <= 5; i++)
+                                        {
+                                            <span class="rating-star" data-star-index="@i">
+                                                <span class="rating-star-base">★</span>
+                                                <span class="rating-star-fill" style="--fill:0%">★</span>
+                                            </span>
+                                        }
+                                    </div>
+                                    <span class="text-sm text-gray-500"><span data-rating-text>5.0</span> / 5</span>
+                                </div>
+                                <input id="review-rating" type="range" min="0.5" max="5" step="0.5" value="5" class="w-full accent-yellow-400 cursor-pointer" data-rating-input />
+                                <input type="hidden" name="Rating" value="5" />
+                            </div>
+                            <div class="space-y-2">
+                                <label for="review-content" class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Nhận xét của bạn</label>
+                                <textarea id="review-content" name="Content" rows="4" class="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" placeholder="Sản phẩm này có điểm gì bạn thích hoặc chưa hài lòng?"></textarea>
+                                <p class="text-xs text-gray-400">Vui lòng chia sẻ trung thực, tối đa 2000 ký tự.</p>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs text-gray-500 flex items-center gap-2">
+                                    <span class="text-blue-500">✔</span>
+                                    Đơn hàng đã giao thành công mới có thể đánh giá.
+                                </div>
+                                <button type="submit" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 rounded-2xl shadow-lg transition">
+                                    Gửi đánh giá
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-8 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-4 text-sm text-gray-600">
+                        @if (!isAuthenticated)
+                        {
+                            <span>Bạn cần <a asp-controller="Account" asp-action="Login" class="text-blue-600 font-semibold hover:underline">đăng nhập</a> để gửi đánh giá.</span>
+                        }
+                        else
+                        {
+                            <span>Bạn chỉ có thể đánh giá sau khi hoàn tất đơn hàng chứa sản phẩm này.</span>
+                        }
+                    </div>
+                }
+
+                @if (Model.TotalReviews == 0 && Model.CurrentUserReview == null)
+                {
+                    <p class="text-sm text-gray-500">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ trải nghiệm của bạn!</p>
+                }
+                else
+                {
+                    <div class="space-y-6">
+                        @foreach (var review in otherReviews)
+                        {
+                            <article class="border border-gray-100 rounded-3xl px-6 py-5 bg-white shadow-sm hover:shadow-md transition">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="@(!string.IsNullOrWhiteSpace(review.AvatarUrl) ? review.AvatarUrl : "/uploads/avatars/default-avatar.svg")" alt="@review.DisplayName" class="h-12 w-12 rounded-full object-cover border border-gray-100 shadow-sm" />
+                                        <div>
+                                            <div class="font-semibold text-gray-900">@review.DisplayName</div>
+                                            <div class="text-xs text-gray-500">@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                        </div>
+                                    </div>
+                                    @if (review.IsVerifiedPurchase)
+                                    {
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
+                                            ✔ Đã mua tại TVS
+                                        </span>
+                                    }
+                                </div>
+                                <div class="flex items-center gap-1 text-sm mb-3">
+                                    @for (var i = 1; i <= 5; i++)
+                                    {
+                                        var fill = GetStarFill((double)review.Rating, i);
+                                        <span class="rating-star">
+                                            <span class="rating-star-base">★</span>
+                                            <span class="rating-star-fill" style="--fill:@fill%">★</span>
+                                        </span>
+                                    }
+                                    <span class="ml-2 text-gray-500">@review.Rating.ToString("0.0") sao</span>
+                                </div>
+                                <p class="text-gray-700 leading-relaxed">@review.Content</p>
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (Model.RelatedProducts.Any())
+        {
+            <div class="mt-16">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Sản phẩm liên quan</h2>
+                    <a asp-controller="Products" asp-action="Index" asp-route-categorySlug="@Model.CategorySlug" class="text-blue-600 font-semibold hover:underline">
+                        Xem tất cả
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    @foreach (var product in Model.RelatedProducts)
+                    {
+                        <a asp-controller="Products" asp-action="Detail" asp-route-slug="@product.Slug" class="group bg-white border border-blue-50 rounded-3xl shadow-md hover:shadow-xl transition-transform hover:-translate-y-1 overflow-hidden">
+                            <div class="relative">
+                                <img src="@product.ThumbnailUrl" alt="@product.Name" class="w-full aspect-square object-cover bg-blue-50" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                                @if (product.DiscountPercent.HasValue && product.DiscountPercent > 0)
+                                {
+                                    <span class="absolute top-3 left-3 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                                        -@Math.Round(product.DiscountPercent.Value)% 
+                                    </span>
+                                }
+                            </div>
+                            <div class="p-5 space-y-3">
+                                <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wider">
+                                    <span>@product.BrandName</span>
+                                    <span>•</span>
+                                    <span>@product.CategoryName</span>
+                                </div>
+                                <h3 class="text-base font-semibold text-gray-900 line-clamp-2 group-hover:text-blue-600 transition">
+                                    @product.Name
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl font-bold text-red-600">@product.PriceSell.ToString("N0")₫</span>
+                                    @if (product.PriceOriginal > product.PriceSell)
+                                    {
+                                        <span class="text-sm text-gray-400 line-through">@product.PriceOriginal.ToString("N0")₫</span>
+                                    }
+                                </div>
+                                <div class="flex items-center gap-2 text-sm text-yellow-500">
+                                    <span>⭐ @product.AverageRating.ToString("0.0")</span>
+                                    <span class="text-gray-400">(@product.TotalReviews)</span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const picker = document.getElementById('product-quantity-picker');
+            if (!picker) return;
+            const input = picker.querySelector('input[name="quantity"]');
+            picker.querySelectorAll('button[data-delta]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const delta = parseInt(button.dataset.delta, 10);
+                    const current = parseInt(input.value, 10) || 1;
+                    const max = parseInt(input.getAttribute('max'), 10) || Number.MAX_SAFE_INTEGER;
+                    const next = Math.min(Math.max(1, current + delta), max);
+                    input.value = next;
+                });
+            });
+        })();
+
+        (function () {
+            document.querySelectorAll('[data-tab-group]').forEach(group => {
+                const buttons = group.querySelectorAll('[data-tab-target]');
+                const panels = group.querySelectorAll('[data-tab-panel]');
+
+                const activate = (target) => {
+                    buttons.forEach(btn => {
+                        const isActive = btn.dataset.tabTarget === target;
+                        btn.dataset.tabActive = isActive ? 'true' : 'false';
+                        btn.classList.toggle('text-blue-600', isActive);
+                        btn.classList.toggle('border-blue-600', isActive);
+                        btn.classList.toggle('text-gray-500', !isActive);
+                        btn.classList.toggle('border-transparent', !isActive);
+                    });
+
+                    panels.forEach(panel => {
+                        const match = panel.dataset.tabPanel === target;
+                        panel.classList.toggle('hidden', !match);
+                    });
+                };
+
+                const initial = group.querySelector('[data-tab-active="true"]')?.dataset.tabTarget ?? buttons[0]?.dataset.tabTarget;
+                if (!initial) {
+                    return;
+                }
+
+                activate(initial);
+
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => activate(btn.dataset.tabTarget));
+                });
+            });
+        })();
+
+        (function () {
+            document.querySelectorAll('[data-rating-control]').forEach(control => {
+                const range = control.querySelector('[data-rating-input]');
+                const hidden = control.querySelector('input[name="Rating"]');
+                const stars = control.querySelectorAll('[data-star-index]');
+                const text = control.querySelector('[data-rating-text]');
+
+                const updateStars = (numeric) => {
+                    stars.forEach((star, index) => {
+                        const starFill = star.querySelector('.rating-star-fill');
+                        if (!starFill) {
+                            return;
+                        }
+                        const starNumber = index + 1;
+                        let fill = 0;
+                        if (numeric >= starNumber) {
+                            fill = 100;
+                        } else if (numeric + 0.5 >= starNumber) {
+                            fill = 50;
+                        }
+                        starFill.style.setProperty('--fill', `${fill}%`);
+                    });
+                };
+
+                const update = (value) => {
+                    const numeric = Math.max(0.5, Math.min(5, value || 0));
+                    if (hidden) {
+                        hidden.value = numeric.toFixed(1);
+                    }
+                    if (range) {
+                        range.value = numeric;
+                    }
+                    if (text) {
+                        text.textContent = numeric.toFixed(1);
+                    }
+                    updateStars(numeric);
+                };
+
+                if (range) {
+                    range.addEventListener('input', () => update(parseFloat(range.value)));
+                }
+
+                const initial = parseFloat(hidden?.value || range?.value || '5');
+                update(initial);
+            });
+        })();
+    </script>
+}
+

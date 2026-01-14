@@ -1,0 +1,13 @@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+        <div class="font-semibold mb-2">Vui lòng kiểm tra lại các thông tin sau:</div>
+        <ul class="list-disc list-inside space-y-1 text-sm">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+

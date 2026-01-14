@@ -1,0 +1,51 @@
+<script>
+    (() => {
+        const modal = document.getElementById('promotionDeleteModal');
+        if (!modal) {
+            return;
+        }
+
+        const body = document.body;
+        const form = document.getElementById('promotionDeleteForm');
+        const idInput = document.getElementById('promotionDeleteId');
+        const nameSpan = document.getElementById('promotionDeleteName');
+
+        const openButtons = document.querySelectorAll('[data-action="open-delete-modal"]');
+        const closeButtons = modal.querySelectorAll('[data-close-delete]');
+
+        const openModal = ({ promotionId, promotionName }) => {
+            idInput.value = promotionId;
+            nameSpan.textContent = promotionName || '—';
+            modal.classList.remove('hidden');
+            body.classList.add('overflow-hidden');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            body.classList.remove('overflow-hidden');
+        };
+
+        openButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                openModal({
+                    promotionId: button.dataset.promotionId,
+                    promotionName: button.dataset.promotionName
+                });
+            });
+        });
+
+        closeButtons.forEach((button) => button.addEventListener('click', closeModal));
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

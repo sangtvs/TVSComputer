@@ -1,0 +1,317 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@model WebElectrics.Models.Admin.Orders.AdminOrderDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    var serializerOptions = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+    serializerOptions.Converters.Add(new JsonStringEnumConverter());
+    var statusJson = JsonSerializer.Serialize(Model.StatusOptions, serializerOptions);
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-2">
+            <div class="flex items-center gap-3">
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">
+                    ← Danh sách đơn
+                </a>
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @Model.StatusBadgeClass">@Model.StatusLabel</span>
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @Model.PaymentStatusBadgeClass">@Model.PaymentStatusLabel</span>
+            </div>
+            <h1 class="text-2xl font-semibold text-slate-900">Đơn hàng #@Model.OrderNumber</h1>
+            <p class="text-sm text-slate-500">Tạo lúc @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @if (Model.CanDownloadInvoice)
+            {
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Invoice" asp-route-id="@Model.OrderId" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">
+                    🧾 Tải hóa đơn
+                </a>
+            }
+            @if (Model.CanChangeStatus)
+            {
+                <button type="button"
+                        class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700"
+                        data-action="open-status-modal"
+                        data-order-id="@Model.OrderId"
+                        data-order-number="@Model.OrderNumber"
+                        data-current-status="@Model.Status"
+                        data-status-label="@Model.StatusLabel"
+                        data-status-options='@Html.Raw(statusJson)'>
+                    🔄 Đổi trạng thái
+                </button>
+            }
+        </div>
+    </header>
+
+    @if (TempData["OrderSuccess"] is string successMessage)
+    {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">@successMessage</div>
+    }
+    @if (TempData["OrderError"] is string errorMessage)
+    {
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">@errorMessage</div>
+    }
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div class="space-y-6 xl:col-span-2">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Thông tin giao hàng</h2>
+                <dl class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Khách hàng</dt>
+                        <dd class="mt-1 text-sm font-semibold text-slate-800">@Model.ShippingName</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Số điện thoại</dt>
+                        <dd class="mt-1 text-sm text-slate-700">@Model.ShippingPhone</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt>
+                        <dd class="mt-1 text-sm text-slate-700">@Model.ShippingEmail</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Địa chỉ</dt>
+                        <dd class="mt-1 text-sm text-slate-700">@Model.ShippingAddress</dd>
+                    </div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Note))
+                {
+                    <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                        <strong>Ghi chú:</strong> @Model.Note
+                    </div>
+                }
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Danh sách sản phẩm</h2>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50">
+                            <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <th class="px-4 py-3">Sản phẩm</th>
+                                <th class="px-4 py-3">SKU</th>
+                                <th class="px-4 py-3 text-right">Số lượng</th>
+                                <th class="px-4 py-3 text-right">Đơn giá</th>
+                                <th class="px-4 py-3 text-right">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-3">
+                                            <img src="@item.ThumbnailUrl" alt="@item.ProductName" class="h-12 w-12 rounded-xl border border-slate-200 object-cover" />
+                                            <span class="font-semibold text-slate-900">@item.ProductName</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-slate-600">@item.ProductSku</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-slate-700">@item.Quantity</td>
+                                    <td class="px-4 py-3 text-right text-slate-600">@item.UnitPrice.ToString("N0") đ</td>
+                                    <td class="px-4 py-3 text-right font-semibold text-slate-900">@item.TotalPrice.ToString("N0") đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Timeline trạng thái</h2>
+                <div class="mt-6 space-y-6 border-l-2 border-slate-200 pl-6">
+                    @foreach (var step in Model.Timeline)
+                    {
+                        var indicatorClasses = step.IsCurrent
+                            ? "bg-blue-500 border-blue-500"
+                            : (step.IsCompleted ? "bg-emerald-500 border-emerald-500" : "bg-white border-slate-300");
+                        <div class="relative pl-6">
+                            <span class="absolute -left-9 flex h-5 w-5 items-center justify-center rounded-full border-2 @indicatorClasses"></span>
+                            <div class="flex flex-col gap-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-semibold text-slate-900">@step.Title</span>
+                                    @if (step.Timestamp.HasValue)
+                                    {
+                                        <span class="text-xs text-slate-400">@step.Timestamp.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                </div>
+                                <p class="text-sm text-slate-500">@step.Description</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Lịch sử cập nhật trạng thái</h2>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50">
+                            <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <th class="px-4 py-3">Thời gian</th>
+                                <th class="px-4 py-3">Thay đổi</th>
+                                <th class="px-4 py-3">Thực hiện bởi</th>
+                                <th class="px-4 py-3">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            @foreach (var history in Model.StatusHistories)
+                            {
+                                <tr>
+                                    <td class="px-4 py-3 text-slate-600">@history.ChangedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-2 text-sm">
+                                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">@history.FromStatusLabel</span>
+                                            <span class="text-slate-400">→</span>
+                                            <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-600">@history.ToStatusLabel</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-slate-700">@history.ChangedBy</td>
+                                    <td class="px-4 py-3 text-slate-600">@history.Note</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Nhật ký thanh toán</h2>
+                @if (!Model.Payments.Any())
+                {
+                    <p class="mt-4 text-sm text-slate-500">Chưa có giao dịch thanh toán nào.</p>
+                }
+                else
+                {
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50">
+                                <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <th class="px-4 py-3">Phương thức</th>
+                                    <th class="px-4 py-3">Trạng thái</th>
+                                    <th class="px-4 py-3">Số tiền</th>
+                                    <th class="px-4 py-3">Mã giao dịch</th>
+                                    <th class="px-4 py-3">Thời gian</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                @foreach (var payment in Model.Payments)
+                                {
+                                    <tr>
+                                        <td class="px-4 py-3 text-slate-700">@payment.Method</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @payment.StatusBadgeClass">@payment.Status</span>
+                                        </td>
+                                        <td class="px-4 py-3 text-slate-700">@payment.Amount.ToString("N0") đ</td>
+                                        <td class="px-4 py-3 text-slate-600">@payment.TransactionCode</td>
+                                        <td class="px-4 py-3 text-slate-500">@(payment.PaidAt.HasValue ? payment.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Ticket hỗ trợ</h2>
+                @if (!Model.SupportTickets.Any())
+                {
+                    <p class="mt-4 text-sm text-slate-500">Không có ticket hỗ trợ nào liên quan đến đơn hàng này.</p>
+                }
+                else
+                {
+                    <div class="mt-4 space-y-4">
+                        @foreach (var ticket in Model.SupportTickets)
+                        {
+                            <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                        <span class="inline-flex items-center rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600">@ticket.TicketType</span>
+                                        <span>@ticket.Subject</span>
+                                    </div>
+                                    <span class="text-xs text-slate-500">@ticket.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <p class="mt-2 text-sm text-slate-600">@ticket.Description</p>
+                                @if (!string.IsNullOrWhiteSpace(ticket.Response))
+                                {
+                                    <div class="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                                        <strong>Phản hồi:</strong> @ticket.Response
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Tổng quan thanh toán</h2>
+                <dl class="mt-4 space-y-3 text-sm text-slate-700">
+                    <div class="flex items-center justify-between">
+                        <dt>Tạm tính</dt>
+                        <dd>@Model.Subtotal.ToString("N0") đ</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt>Phí vận chuyển</dt>
+                        <dd>@Model.ShippingFee.ToString("N0") đ</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt>Giảm giá</dt>
+                        <dd>-@Model.DiscountAmount.ToString("N0") đ</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.AppliedPromotionCode))
+                    {
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <dt>Mã KM</dt>
+                            <dd>@Model.AppliedPromotionCode (@Model.AppliedPromotionName)</dd>
+                        </div>
+                    }
+                    <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-semibold text-slate-900">
+                        <dt>Tổng cộng</dt>
+                        <dd>@Model.TotalAmount.ToString("N0") đ</dd>
+                    </div>
+                </dl>
+                <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    <p><strong>Phương thức:</strong> @Model.PaymentMethodLabel</p>
+                    <p><strong>Trạng thái thanh toán:</strong> @Model.PaymentStatusLabel</p>
+                    <p><strong>Hóa đơn:</strong> @(Model.IsInvoiceSent ? "Đã gửi" : "Chưa gửi")</p>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Thông tin tài khoản khách</h2>
+                <dl class="mt-4 space-y-3 text-sm text-slate-700">
+                    <div class="flex items-center justify-between">
+                        <dt>Họ tên</dt>
+                        <dd>@Model.CustomerName</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt>Email</dt>
+                        <dd>@Model.CustomerEmail</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerPhone))
+                    {
+                        <div class="flex items-center justify-between">
+                            <dt>Điện thoại</dt>
+                            <dd>@Model.CustomerPhone</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+@await Html.PartialAsync("_ChangeStatusModal", currentUrl)
+
+@section Scripts {
+    @await Html.PartialAsync("_ChangeStatusModalScripts")
+}
+

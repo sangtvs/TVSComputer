@@ -1,0 +1,84 @@
+@model WebElectrics.Models.Admin.Categories.AdminCategoryDetailViewModel
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <nav class="text-xs text-slate-400 mb-2">
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="hover:text-blue-600">Danh mục</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-600 font-semibold">Chi tiết</span>
+            </nav>
+            <h1 class="text-2xl font-semibold text-slate-900">@Model.Name</h1>
+            <p class="text-sm text-slate-500">Slug: <span class="font-semibold text-slate-700">@Model.Slug</span></p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@Model.CategoryId" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700">✏️ Chỉnh sửa</a>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">← Quay về danh sách</a>
+        </div>
+    </header>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Danh mục cha:</span> @(string.IsNullOrWhiteSpace(Model.ParentName) ? "—" : Model.ParentName)
+            </div>
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Thứ tự hiển thị:</span> @Model.DisplayOrder
+            </div>
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Trạng thái:</span>
+                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.IsVisible ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")">@(Model.IsVisible ? "Hiển thị" : "Đang ẩn")</span>
+            </div>
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Số sản phẩm:</span> @Model.ProductCount
+            </div>
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Ngày tạo:</span> @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+            </div>
+            <div class="text-sm text-slate-600">
+                <span class="font-semibold text-slate-800">Cập nhật:</span> @(Model.UpdatedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="mt-6">
+                <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Mô tả</h2>
+                <p class="mt-2 text-sm text-slate-600">@Model.Description</p>
+            </div>
+        }
+
+        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Meta title</h3>
+                <p class="mt-1 text-sm text-slate-600">@(string.IsNullOrWhiteSpace(Model.MetaTitle) ? "—" : Model.MetaTitle)</p>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Meta description</h3>
+                <p class="mt-1 text-sm text-slate-600">@(string.IsNullOrWhiteSpace(Model.MetaDescription) ? "—" : Model.MetaDescription)</p>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Meta keywords</h3>
+                <p class="mt-1 text-sm text-slate-600">@(string.IsNullOrWhiteSpace(Model.MetaKeywords) ? "—" : Model.MetaKeywords)</p>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Icon</h3>
+                <p class="mt-1 text-sm text-slate-600">@(string.IsNullOrWhiteSpace(Model.Icon) ? "—" : Model.Icon)</p>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide">Ảnh đại diện</h3>
+                @if (string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <p class="mt-1 text-sm text-slate-600">—</p>
+                }
+                else
+                {
+                    <img src="@Model.ImagePath" alt="@Model.Name" class="mt-2 h-32 w-32 rounded-2xl border border-slate-200 object-cover" />
+                }
+            </div>
+        </div>
+    </div>
+</section>

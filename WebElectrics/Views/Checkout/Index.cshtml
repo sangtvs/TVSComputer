@@ -1,0 +1,209 @@
+@model WebElectrics.Models.Checkout.CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/40 to-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-500 mb-6 flex items-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="hover:text-blue-600">Trang chủ</a>
+            <span>›</span>
+            <a asp-controller="Cart" asp-action="Index" class="hover:text-blue-600">Giỏ hàng</a>
+            <span>›</span>
+            <span class="text-gray-700 font-semibold">Thanh toán</span>
+        </nav>
+
+        <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 mb-8">
+            <ol class="flex flex-col sm:flex-row gap-4 sm:gap-0 sm:items-center justify-between text-sm text-gray-500">
+                <li class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">1</span>
+                    <div>
+                        <p class="font-semibold text-gray-900">Giỏ hàng</p>
+                        <p class="text-xs text-gray-400">Kiểm tra sản phẩm đã chọn</p>
+                    </div>
+                </li>
+                <div class="hidden sm:block flex-1 h-0.5 bg-blue-100 mx-6"></div>
+                <li class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">2</span>
+                    <div>
+                        <p class="font-semibold text-gray-900">Thông tin giao hàng</p>
+                        <p class="text-xs text-gray-400">Địa chỉ và liên hệ người nhận</p>
+                    </div>
+                </li>
+                <div class="hidden sm:block flex-1 h-0.5 bg-blue-100 mx-6"></div>
+                <li class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">3</span>
+                    <div>
+                        <p class="font-semibold text-gray-900">Thanh toán</p>
+                        <p class="text-xs text-gray-400">Chọn phương thức thanh toán</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-600">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] gap-8">
+            <div class="space-y-6">
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">1</span>
+                        Thông tin giao hàng
+                    </h2>
+
+                    <partial name="_ValidationSummary" />
+
+                    <form id="checkout-form" asp-action="Submit" method="post" class="space-y-8">
+                        @Html.AntiForgeryToken()
+
+                        <div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label asp-for="Address.FullName" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                    <input asp-for="Address.FullName" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Nguyễn Văn A" />
+                                    <span asp-validation-for="Address.FullName" class="text-sm text-red-500 mt-1"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="Address.PhoneNumber" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                    <input asp-for="Address.PhoneNumber" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="0xxxxxxxxx" />
+                                    <span asp-validation-for="Address.PhoneNumber" class="text-sm text-red-500 mt-1"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="Address.Email" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                    <input asp-for="Address.Email" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="email@domain.com" />
+                                    <span asp-validation-for="Address.Email" class="text-sm text-red-500 mt-1"></span>
+                                </div>
+                                <div class="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3">
+                                    <input asp-for="Address.SaveAsDefault" class="rounded text-blue-600 focus:ring-blue-500" />
+                                    <label asp-for="Address.SaveAsDefault" class="text-sm text-blue-700">Lưu làm địa chỉ mặc định cho lần sau</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label asp-for="Address.Province" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="Address.Province" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="TP. Hồ Chí Minh" />
+                                <span asp-validation-for="Address.Province" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Address.District" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="Address.District" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Quận 1" />
+                                <span asp-validation-for="Address.District" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                            <div>
+                                <label asp-for="Address.Ward" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                                <input asp-for="Address.Ward" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Phường Bến Nghé" />
+                                <span asp-validation-for="Address.Ward" class="text-sm text-red-500 mt-1"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Address.StreetAddress" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Address.StreetAddress" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Số nhà, tên đường..." />
+                            <span asp-validation-for="Address.StreetAddress" class="text-sm text-red-500 mt-1"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Address.Note" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <textarea asp-for="Address.Note" rows="3" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Ghi chú cho đơn hàng (tuỳ chọn)"></textarea>
+                        </div>
+
+                        <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-4">
+                            <h2 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold">2</span>
+                                Phương thức thanh toán
+                            </h2>
+
+                            <div class="space-y-4">
+                                <label class="flex items-start gap-4 border-2 rounded-3xl p-4 cursor-pointer transition @((Model.Payment.Method == WebElectrics.Domain.Enums.PaymentMethod.Cod) ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300")">
+                                    <input asp-for="Payment.Method" type="radio" value="@WebElectrics.Domain.Enums.PaymentMethod.Cod" class="mt-1 text-blue-600 focus:ring-blue-500" />
+                                    <div>
+                                        <p class="font-semibold text-gray-900">💵 Thanh toán khi nhận hàng (COD)</p>
+                                        <p class="text-sm text-gray-500">Thanh toán trực tiếp cho shipper, phụ phí thu hộ 15.000₫</p>
+                                    </div>
+                                </label>
+                                <label class="flex items-start gap-4 border-2 rounded-3xl p-4 cursor-pointer transition @((Model.Payment.Method == WebElectrics.Domain.Enums.PaymentMethod.VnPay) ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300")">
+                                    <input asp-for="Payment.Method" type="radio" value="@WebElectrics.Domain.Enums.PaymentMethod.VnPay" class="mt-1 text-blue-600 focus:ring-blue-500" />
+                                    <div>
+                                        <p class="font-semibold text-gray-900">💳 VNPay - Ví điện tử / Thẻ ngân hàng</p>
+                                        <p class="text-sm text-gray-500">Hỗ trợ ATM nội địa, Visa/Master, miễn phí giao dịch</p>
+                                    </div>
+                                </label>
+                                <span asp-validation-for="Payment.Method" class="text-sm text-red-500 mt-1 block"></span>
+                            </div>
+
+                            <div class="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3">
+                                <input asp-for="Payment.AgreeTerms" class="rounded text-blue-600 focus:ring-blue-500" />
+                                <label asp-for="Payment.AgreeTerms" class="text-sm text-blue-700">
+                                    Tôi đồng ý với <a href="#" class="font-semibold hover:underline">điều khoản & điều kiện</a> của TVS Computer.
+                                </label>
+                            </div>
+                            <span asp-validation-for="Payment.AgreeTerms" class="text-sm text-red-500"></span>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-4">
+                            <a asp-controller="Cart" asp-action="Index" class="px-5 py-3 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                                Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" class="px-6 py-3 rounded-2xl bg-blue-600 text-white font-semibold shadow-lg hover:bg-blue-700 transition">
+                                Đặt hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <aside>
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-2xl p-6 space-y-6" id="checkout-summary">
+                    @await Html.PartialAsync("_Summary", Model.Summary)
+                </div>
+                <div class="mt-6 bg-blue-50 border border-blue-100 rounded-3xl p-6 space-y-4 text-sm text-blue-900">
+                    <h3 class="text-lg font-semibold text-blue-700">Lưu ý khi thanh toán</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start gap-2"><span class="mt-1">✅</span><span>Kiểm tra kỹ thông tin giao hàng và sản phẩm trước khi xác nhận.</span></li>
+                        <li class="flex items-start gap-2"><span class="mt-1">🔒</span><span>Với đơn VNPay, bạn sẽ được chuyển sang cổng thanh toán bảo mật.</span></li>
+                        <li class="flex items-start gap-2"><span class="mt-1">📄</span><span>Hóa đơn VAT sẽ được gửi qua email sau khi đơn hàng hoàn tất.</span></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const form = document.getElementById('checkout-form');
+            const summaryContainer = document.getElementById('checkout-summary');
+            if (!form || !summaryContainer) return;
+
+            const updateSummary = async () => {
+                const formData = new FormData(form);
+                const response = await fetch('@Url.Action("Summary", "Checkout")', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+                if (response.ok) {
+                    const html = await response.text();
+                    summaryContainer.innerHTML = html;
+                }
+            };
+
+            form.querySelectorAll('input, textarea, select').forEach(input => {
+                input.addEventListener('change', updateSummary);
+                input.addEventListener('blur', updateSummary);
+            });
+        })();
+    </script>
+}
+

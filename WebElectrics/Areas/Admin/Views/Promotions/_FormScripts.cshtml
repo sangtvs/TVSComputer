@@ -1,0 +1,49 @@
+<script>
+    (() => {
+        const formatter = new Intl.NumberFormat('en-US');
+
+        document.querySelectorAll('[data-price-input]').forEach((input) => {
+            const targetName = input.dataset.target;
+            const form = input.closest('form');
+            if (!form || !targetName) {
+                return;
+            }
+
+            const hiddenField = form.querySelector(`input[type="hidden"][name="${targetName}"]`);
+            if (!hiddenField) {
+                return;
+            }
+
+            const sync = (rawValue) => {
+                const numeric = (rawValue || '').toString().replace(/[^0-9]/g, '');
+                hiddenField.value = numeric;
+                input.value = numeric ? formatter.format(Number(numeric)) : '';
+            };
+
+            if (hiddenField.value) {
+                sync(hiddenField.value);
+            }
+
+            input.addEventListener('input', (event) => {
+                sync(event.target.value);
+            });
+
+            input.addEventListener('blur', () => {
+                sync(input.value);
+            });
+
+            form.addEventListener('submit', () => {
+                const numeric = input.value.replace(/[^0-9]/g, '');
+                hiddenField.value = numeric;
+                input.value = numeric;
+            });
+
+            form.addEventListener('reset', () => {
+                setTimeout(() => {
+                    hiddenField.value = '';
+                    input.value = '';
+                }, 0);
+            });
+        });
+    })();
+</script>

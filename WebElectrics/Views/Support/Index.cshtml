@@ -1,0 +1,151 @@
+@model WebElectrics.Models.Support.SupportViewModel
+@{
+    ViewData["Title"] = "Hỗ trợ & FAQ";
+    var success = TempData["SupportSuccess"] as string;
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/30 to-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <header class="text-center space-y-4">
+            <p class="text-sm uppercase tracking-widest text-blue-600 font-semibold">TVS Support Center</p>
+            <h1 class="text-3xl font-bold text-gray-900">Trung tâm hỗ trợ khách hàng</h1>
+            <p class="text-gray-500 max-w-2xl mx-auto">Giải đáp thắc mắc, hỗ trợ bảo hành, hướng dẫn sử dụng và giải quyết vấn đề nhanh chóng.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8">
+            <div class="space-y-6">
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900">Câu hỏi thường gặp</h2>
+                            <p class="text-sm text-gray-500">Cập nhật mới nhất về mua hàng, bảo hành và chính sách thanh toán.</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-gray-500">
+                            <span class="flex items-center gap-2 bg-blue-50 border border-blue-100 px-3 py-1 rounded-2xl">📞 Hotline: <strong class="text-blue-600">1900-6868</strong></span>
+                            <span class="hidden sm:inline">•</span>
+                            <span class="flex items-center gap-2 bg-blue-50 border border-blue-100 px-3 py-1 rounded-2xl">✉ Email: support@tvscomputer.com</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        @{
+                            var grouped = Model.Faqs.GroupBy(f => f.Category).ToList();
+                        }
+                        @foreach (var group in grouped)
+                        {
+                            <div class="rounded-3xl border border-blue-50 bg-blue-50/60 p-5 space-y-3">
+                                <h3 class="text-base font-semibold text-blue-700 uppercase tracking-wide">@group.Key</h3>
+                                <div class="space-y-3">
+                                    @foreach (var faq in group)
+                                    {
+                                        <details class="group rounded-2xl border border-blue-100 bg-white px-4 py-3">
+                                            <summary class="flex items-center justify-between cursor-pointer">
+                                                <span class="text-sm font-semibold text-gray-900">@faq.Question</span>
+                                                <span class="text-gray-400 group-open:hidden">＋</span>
+                                                <span class="text-gray-400 hidden group-open:inline">－</span>
+                                            </summary>
+                                            <p class="mt-2 text-sm text-gray-600 leading-relaxed">@faq.Answer</p>
+                                        </details>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-xl p-6 space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Các kênh hỗ trợ</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
+                        <div class="flex flex-col gap-2 border border-blue-50 rounded-2xl px-4 py-3 bg-blue-50/80">
+                            <span class="text-3xl">💬</span>
+                            <p class="font-semibold text-gray-900">Live chat</p>
+                            <p>Chat trực tiếp với nhân viên hỗ trợ qua Messenger, Zalo.</p>
+                        </div>
+                        <div class="flex flex-col gap-2 border border-blue-50 rounded-2xl px-4 py-3 bg-blue-50/80">
+                            <span class="text-3xl">📧</span>
+                            <p class="font-semibold text-gray-900">Email hỗ trợ</p>
+                            <p>Gửi email đến support@tvscomputer.com để được tư vấn.</p>
+                        </div>
+                        <div class="flex flex-col gap-2 border border-blue-50 rounded-2xl px-4 py-3 bg-blue-50/80">
+                            <span class="text-3xl">📍</span>
+                            <p class="font-semibold text-gray-900">Trung tâm bảo hành</p>
+                            <p>123 Trần Hưng Đạo, Q1, TP.HCM (08:00 - 21:00).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="space-y-6">
+                <div class="bg-white border border-blue-100 rounded-3xl shadow-2xl p-6 space-y-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Gửi yêu cầu hỗ trợ</h2>
+                    <p class="text-sm text-gray-500">Đội ngũ TVS Computer luôn sẵn sàng hỗ trợ bạn 24/7.</p>
+
+                    @if (!string.IsNullOrWhiteSpace(success))
+                    {
+                        <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-700">
+                            @success
+                        </div>
+                    }
+
+                    <partial name="_ValidationSummary" model="Model" />
+
+                    <form asp-action="Submit" method="post" class="space-y-4">
+                        @Html.AntiForgeryToken()
+                        <div>
+                            <label asp-for="Contact.FullName" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Contact.FullName" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Nguyễn Văn A" />
+                            <span asp-validation-for="Contact.FullName" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Contact.Email" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Contact.Email" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="you@mail.com" />
+                            <span asp-validation-for="Contact.Email" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Contact.OrderNumber" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Contact.OrderNumber" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Mã đơn hàng (nếu có)" />
+                            <span asp-validation-for="Contact.OrderNumber" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Contact.Topic" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <select asp-for="Contact.Topic" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition">
+                                <option value="">-- Chọn loại yêu cầu --</option>
+                                <option value="order">Đơn hàng & giao hàng</option>
+                                <option value="warranty">Bảo hành & đổi trả</option>
+                                <option value="payment">Thanh toán & chứng từ</option>
+                                <option value="other">Khác</option>
+                            </select>
+                            <span asp-validation-for="Contact.Topic" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Contact.Subject" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <input asp-for="Contact.Subject" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Tiêu đề yêu cầu" />
+                            <span asp-validation-for="Contact.Subject" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <div>
+                            <label asp-for="Contact.Description" class="block text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2"></label>
+                            <textarea asp-for="Contact.Description" rows="4" class="w-full rounded-2xl border-2 border-gray-200 px-4 py-2.5 focus:border-blue-500 focus:ring-blue-100 transition" placeholder="Mô tả chi tiết yêu cầu của bạn..."></textarea>
+                            <span asp-validation-for="Contact.Description" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-2xl shadow-lg transition">
+                            Gửi yêu cầu hỗ trợ
+                        </button>
+                        <p class="text-xs text-gray-400 text-center">TVS Computer cam kết phản hồi trong vòng 12 giờ làm việc.</p>
+                    </form>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 rounded-3xl p-6 space-y-3 text-sm text-blue-900">
+                    <h3 class="text-lg font-semibold text-blue-700">Thời gian làm việc</h3>
+                    <p>• Hotline: 08:00 - 21:00 (T2 - CN)</p>
+                    <p>• Live chat: 08:00 - 23:00</p>
+                    <p>• Trung tâm bảo hành: 08:00 - 18:00 (T2 - T7)</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

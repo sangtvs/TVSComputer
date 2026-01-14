@@ -1,0 +1,124 @@
+@model WebElectrics.Models.Admin.Products.AdminProductEditViewModel
+@using WebElectrics.Domain.Enums
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <nav class="text-xs text-slate-400 mb-2">
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="hover:text-blue-600">Sản phẩm</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-600 font-semibold">Thêm mới</span>
+            </nav>
+            <h1 class="text-2xl font-semibold text-slate-900">Tạo sản phẩm mới</h1>
+            <p class="text-sm text-slate-500">Điền thông tin sản phẩm, tồn kho và tối ưu SEO trước khi xuất bản.</p>
+        </div>
+        <div class="flex gap-3">
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">← Quay về danh sách</a>
+        </div>
+    </header>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <partial name="_ValidationSummary" />
+        <form asp-area="Admin" asp-controller="Products" asp-action="Create" method="post" class="space-y-6">
+            @Html.AntiForgeryToken()
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <label asp-for="Name" class="block text-sm font-semibold text-slate-700">Tên sản phẩm</label>
+                    <input asp-for="Name" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="Name" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="Sku" class="block text-sm font-semibold text-slate-700">SKU</label>
+                    <input asp-for="Sku" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="Sku" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="Barcode" class="block text-sm font-semibold text-slate-700">Barcode</label>
+                    <input asp-for="Barcode" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="Barcode" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="AvailabilityStatus" class="block text-sm font-semibold text-slate-700">Trạng thái kho</label>
+                    <select asp-for="AvailabilityStatus" asp-items="Model.AvailabilityOptions" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></select>
+                    <span asp-validation-for="AvailabilityStatus" class="text-xs text-rose-600"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <label asp-for="PriceOriginal" class="block text-sm font-semibold text-slate-700">Giá gốc</label>
+                    <input asp-for="PriceOriginal" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="PriceOriginal" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="PriceSell" class="block text-sm font-semibold text-slate-700">Giá bán</label>
+                    <input asp-for="PriceSell" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="PriceSell" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="StockQty" class="block text-sm font-semibold text-slate-700">Số lượng tồn</label>
+                    <input asp-for="StockQty" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="StockQty" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="LowStockThreshold" class="block text-sm font-semibold text-slate-700">Cảnh báo tồn kho</label>
+                    <input asp-for="LowStockThreshold" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="LowStockThreshold" class="text-xs text-rose-600"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                    <label asp-for="CategoryId" class="block text-sm font-semibold text-slate-700">Danh mục</label>
+                    <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></select>
+                    <span asp-validation-for="CategoryId" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="BrandId" class="block text-sm font-semibold text-slate-700">Thương hiệu</label>
+                    <select asp-for="BrandId" asp-items="Model.BrandOptions" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></select>
+                    <span asp-validation-for="BrandId" class="text-xs text-rose-600"></span>
+                </div>
+            </div>
+
+            <div>
+                <label asp-for="ShortDescription" class="block text-sm font-semibold text-slate-700">Mô tả ngắn</label>
+                <textarea asp-for="ShortDescription" rows="2" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+                <span asp-validation-for="ShortDescription" class="text-xs text-rose-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Description" class="block text-sm font-semibold text-slate-700">Mô tả chi tiết</label>
+                <textarea asp-for="Description" rows="6" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+                <span asp-validation-for="Description" class="text-xs text-rose-600"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                <div>
+                    <label asp-for="SeoMetaTitle" class="block text-sm font-semibold text-slate-700">Meta title</label>
+                    <input asp-for="SeoMetaTitle" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                    <span asp-validation-for="SeoMetaTitle" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="SeoMetaDescription" class="block text-sm font-semibold text-slate-700">Meta description</label>
+                    <textarea asp-for="SeoMetaDescription" rows="2" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+                    <span asp-validation-for="SeoMetaDescription" class="text-xs text-rose-600"></span>
+                </div>
+                <div>
+                    <label asp-for="SeoKeywords" class="block text-sm font-semibold text-slate-700">Meta keywords</label>
+                    <textarea asp-for="SeoKeywords" rows="2" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100"></textarea>
+                    <span asp-validation-for="SeoKeywords" class="text-xs text-rose-600"></span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3">
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">Hủy</a>
+                <button type="submit" class="rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-blue-700">Tạo sản phẩm</button>
+            </div>
+        </form>
+    </div>
+</section>

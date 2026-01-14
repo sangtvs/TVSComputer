@@ -1,0 +1,63 @@
+@model WebElectrics.Models.Checkout.CheckoutOrderSummaryViewModel
+
+<div class="space-y-6">
+    <div>
+        <h3 class="text-lg font-semibold text-gray-900">Tóm tắt đơn hàng</h3>
+        <p class="text-sm text-gray-500">Kiểm tra lại sản phẩm và tổng tiền trước khi xác nhận.</p>
+    </div>
+
+    <ul class="space-y-4 max-h-72 overflow-y-auto pr-1">
+        @foreach (var item in Model.Items)
+        {
+            <li class="flex items-center gap-4">
+                <a asp-controller="Products" asp-action="Detail" asp-route-slug="@item.ProductSlug" class="w-16 h-16 rounded-2xl overflow-hidden border border-gray-100 flex-shrink-0">
+                    <img src="@item.ThumbnailUrl" alt="@item.ProductName" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+                </a>
+                <div class="flex-1">
+                    <div class="flex justify-between gap-4">
+                        <div>
+                            <p class="font-semibold text-gray-900 text-sm line-clamp-2">@item.ProductName</p>
+                            <p class="text-xs text-gray-400">SL: @item.Quantity</p>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-900">@item.TotalPrice.ToString("N0")₫</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">@item.AvailabilityMessage</p>
+                </div>
+            </li>
+        }
+    </ul>
+
+    <div class="border-t border-gray-200 pt-4 space-y-3 text-sm text-gray-600">
+        <div class="flex justify-between">
+            <span>Tạm tính</span>
+            <span class="font-semibold text-gray-900">@Model.Subtotal.ToString("N0")₫</span>
+        </div>
+        <div class="flex justify-between">
+            <span>Giảm giá</span>
+            <span class="text-green-600 font-semibold">-@Model.DiscountAmount.ToString("N0")₫</span>
+        </div>
+        <div class="flex justify-between">
+            <span>Phí vận chuyển</span>
+            <span class="font-semibold text-gray-900">@Model.ShippingFee.ToString("N0")₫</span>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-200 pt-4 flex justify-between items-center">
+        <span class="text-lg font-semibold text-gray-900">Thành tiền</span>
+        <span class="text-2xl font-bold text-red-600">@Model.GrandTotal.ToString("N0")₫</span>
+    </div>
+
+    <div class="bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 text-sm text-blue-800">
+        <p class="font-semibold mb-1">Giao tới:</p>
+        <p>@Model.ShippingAddressDisplay</p>
+    </div>
+
+    <div class="flex items-start gap-3 text-sm text-gray-600">
+        <span class="text-xl">@Model.PaymentMethod.Icon</span>
+        <div>
+            <p class="font-semibold text-gray-900">@Model.PaymentMethod.Label</p>
+            <p>@Model.PaymentMethod.Description</p>
+        </div>
+    </div>
+</div>
+

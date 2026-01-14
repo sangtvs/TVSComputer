@@ -1,0 +1,206 @@
+@model WebElectrics.Models.Admin.Reviews.AdminReviewIndexViewModel
+
+@{
+    var returnUrl = Url.Action("Index", "Reviews", new
+    {
+        area = "Admin",
+        search = Model.Filters.Search,
+        productId = Model.Filters.ProductId,
+        rating = Model.Filters.Rating,
+        status = Model.Filters.Status,
+        page = Model.Pagination.CurrentPage
+    });
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Đánh giá sản phẩm</h1>
+            <p class="text-sm text-slate-500">Theo dõi phản hồi của khách hàng, quản lý trạng thái hiển thị và xử lý các đánh giá vi phạm.</p>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">@errorMessage</div>
+    }
+
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-6 py-4">
+            <form asp-area="Admin" asp-controller="Reviews" asp-action="Index" method="get" class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Từ khóa</label>
+                    <input type="text" name="search" value="@Model.Filters.Search" placeholder="Tiêu đề, nội dung, tên khách hàng hoặc sản phẩm"
+                           class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Sản phẩm</label>
+                    <select name="productId" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                        @foreach (var option in Model.Filters.ProductOptions)
+                        {
+                            <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Rating</label>
+                    <select name="rating" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                        @foreach (var option in Model.Filters.RatingOptions)
+                        {
+                            <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Trạng thái</label>
+                    <select name="status" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                        @foreach (var option in Model.Filters.StatusOptions)
+                        {
+                            <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="lg:col-span-5 flex gap-3">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700">Lọc</button>
+                    <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">Đặt lại</a>
+                </div>
+            </form>
+        </div>
+
+        @if (!Model.Reviews.Any())
+        {
+            <div class="flex flex-col items-center justify-center gap-3 py-16 text-center text-slate-400">
+                <svg class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                </svg>
+                <div class="text-lg font-semibold">Chưa có đánh giá phù hợp</div>
+                <p class="max-w-md text-sm">Thử điều chỉnh bộ lọc hoặc kiểm tra lại từ khóa tìm kiếm.</p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-6 py-3">Đánh giá</th>
+                            <th class="px-6 py-3">Khách hàng</th>
+                            <th class="px-6 py-3 text-center">Rating</th>
+                            <th class="px-6 py-3">Trạng thái</th>
+                            <th class="px-6 py-3">Ngày tạo</th>
+                            <th class="px-6 py-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="px-6 py-3">
+                                    <div class="font-semibold text-slate-900">@review.Title</div>
+                                    <div class="text-xs text-slate-500">@review.ProductName</div>
+                                    <p class="mt-1 line-clamp-2 text-xs text-slate-500">@review.ContentPreview</p>
+                                    @if (review.ImageCount > 0)
+                                    {
+                                        <div class="mt-2 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">📷 @review.ImageCount ảnh</div>
+                                    }
+                                </td>
+                                <td class="px-6 py-3">
+                                    <div class="font-semibold text-slate-900">@review.CustomerName</div>
+                                    <div class="text-xs text-slate-500">@review.CustomerEmail</div>
+                                </td>
+                                <td class="px-6 py-3 text-center text-sm font-semibold text-slate-900">
+                                    @review.Rating.ToString("0.0")
+                                    <div class="text-xs text-slate-400">@review.HelpfulCount lượt hữu ích</div>
+                                </td>
+                                <td class="px-6 py-3">
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(review.IsVisible ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600")">@(review.IsVisible ? "Hiển thị" : "Đang ẩn")</span>
+                                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(review.IsVerifiedPurchase ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500")">@(review.IsVerifiedPurchase ? "Đã mua" : "Chưa xác minh")</span>
+                                        @if (review.IsFlagged)
+                                        {
+                                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-amber-100 text-amber-700">Đã gắn cờ</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-3 text-sm text-slate-500">
+                                    <div>@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                    <div class="text-xs text-slate-400">Cập nhật: @(review.UpdatedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                                </td>
+                                <td class="px-6 py-3 text-right">
+                                    <div class="flex flex-wrap items-center justify-end gap-2">
+                                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Detail" asp-route-id="@review.ReviewId" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-500 hover:text-blue-600">Chi tiết</a>
+                                        <form asp-area="Admin" asp-controller="Reviews" asp-action="ToggleVisibility" method="post" class="inline-flex">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@review.ReviewId" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition @(review.IsVisible ? "border-amber-200 text-amber-600 hover:bg-amber-500 hover:text-white" : "border-emerald-200 text-emerald-600 hover:bg-emerald-500 hover:text-white")">
+                                                @(review.IsVisible ? "Ẩn" : "Hiển thị")
+                                            </button>
+                                        </form>
+                                        @if (review.IsFlagged)
+                                        {
+                                            <form asp-area="Admin" asp-controller="Reviews" asp-action="Unflag" method="post" class="inline-flex">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@review.ReviewId" />
+                                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                                <button type="submit" class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-500 hover:text-white">Bỏ gắn cờ</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500 hover:text-white" data-open-flag data-review-id="@review.ReviewId" data-review-title="@review.Title">Gắn cờ</button>
+                                        }
+                                        <form asp-area="Admin" asp-controller="Reviews" asp-action="Delete" method="post" class="inline-flex" onsubmit="return confirm('Bạn chắc chắn muốn xóa đánh giá này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@review.ReviewId" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-600 hover:text-white">Xóa</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Pagination.TotalPages > 1)
+            {
+                <div class="flex flex-col gap-3 border-t border-slate-200 px-6 py-4 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
+                    <p>Trang @Model.Pagination.CurrentPage / @Model.Pagination.TotalPages</p>
+                    <div class="flex items-center gap-2">
+                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
+                           asp-route-search="@Model.Filters.Search"
+                           asp-route-productId="@Model.Filters.ProductId"
+                           asp-route-rating="@Model.Filters.Rating"
+                           asp-route-status="@Model.Filters.Status"
+                           asp-route-page="@(Math.Max(1, Model.Pagination.CurrentPage - 1))"
+                           class="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:border-blue-300 hover:text-blue-600 @(Model.Pagination.HasPreviousPage ? string.Empty : "pointer-events-none opacity-50")">
+                            ← Trước
+                        </a>
+                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
+                           asp-route-search="@Model.Filters.Search"
+                           asp-route-productId="@Model.Filters.ProductId"
+                           asp-route-rating="@Model.Filters.Rating"
+                           asp-route-status="@Model.Filters.Status"
+                           asp-route-page="@(Math.Min(Model.Pagination.TotalPages, Model.Pagination.CurrentPage + 1))"
+                           class="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:border-blue-300 hover:text-blue-600 @(Model.Pagination.HasNextPage ? string.Empty : "pointer-events-none opacity-50")">
+                            Tiếp →
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@await Html.PartialAsync("_FlagModal", new WebElectrics.Models.Admin.Reviews.AdminReviewFlagInputModel())
+
+@section Scripts {
+    @await Html.PartialAsync("_FlagModalScripts", new { returnUrl })
+}
+

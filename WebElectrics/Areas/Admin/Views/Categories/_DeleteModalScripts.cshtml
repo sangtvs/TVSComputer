@@ -1,0 +1,52 @@
+<script>
+    (() => {
+        const modal = document.getElementById('categoryDeleteModal');
+        if (!modal) {
+            return;
+        }
+
+        const body = document.body;
+        const form = document.getElementById('categoryDeleteForm');
+        const idInput = document.getElementById('categoryDeleteId');
+        const nameSpan = document.getElementById('categoryDeleteName');
+
+        const openButtons = document.querySelectorAll('[data-action="open-category-delete"]');
+        const closeButtons = modal.querySelectorAll('[data-close-category-delete]');
+
+        const openModal = ({ categoryId, categoryName }) => {
+            idInput.value = categoryId;
+            nameSpan.textContent = categoryName || '—';
+            modal.classList.remove('hidden');
+            body.classList.add('overflow-hidden');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            body.classList.remove('overflow-hidden');
+            form.reset();
+        };
+
+        openButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                openModal({
+                    categoryId: button.dataset.categoryId,
+                    categoryName: button.dataset.categoryName
+                });
+            });
+        });
+
+        closeButtons.forEach((button) => button.addEventListener('click', closeModal));
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    })();
+</script>

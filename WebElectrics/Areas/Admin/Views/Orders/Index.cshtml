@@ -1,0 +1,257 @@
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@model WebElectrics.Models.Admin.Orders.AdminOrderIndexViewModel
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    var serializerOptions = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+    serializerOptions.Converters.Add(new JsonStringEnumConverter());
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Đơn hàng</h1>
+            <p class="text-sm text-slate-500">Quản lý trạng thái, thanh toán và tiến trình của tất cả đơn hàng.</p>
+        </div>
+        <form asp-area="Admin" asp-controller="Orders" asp-action="Index" method="get" class="w-full lg:w-auto">
+            <input type="hidden" name="status" value="@Model.Filters.Status?.ToString()" />
+            <input type="hidden" name="paymentStatus" value="@Model.Filters.PaymentStatus?.ToString()" />
+            <input type="hidden" name="paymentMethod" value="@Model.Filters.PaymentMethod?.ToString()" />
+            <input type="hidden" name="fromDate" value="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="toDate" value="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="page" value="1" />
+            <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+                <span class="text-slate-400">🔍</span>
+                <input type="text" name="search" value="@Model.Filters.Search" placeholder="Tìm đơn hàng, khách hàng, số điện thoại..." class="w-full border-none bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:ring-0" />
+                <button type="submit" class="hidden">Tìm</button>
+            </div>
+        </form>
+    </header>
+
+    @if (TempData["OrderSuccess"] is string successMessage)
+    {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">@successMessage</div>
+    }
+    @if (TempData["OrderError"] is string errorMessage)
+    {
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">@errorMessage</div>
+    }
+
+    <div class="flex flex-wrap gap-2">
+        @foreach (var counter in Model.StatusCounters)
+        {
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+               asp-route-status="@(counter.Status.HasValue ? counter.Status.ToString() : null)"
+               asp-route-paymentStatus="@(Model.Filters.PaymentStatus.HasValue ? Model.Filters.PaymentStatus.ToString() : null)"
+               asp-route-paymentMethod="@(Model.Filters.PaymentMethod.HasValue ? Model.Filters.PaymentMethod.ToString() : null)"
+               asp-route-fromDate="@(Model.Filters.FromDate.HasValue ? Model.Filters.FromDate.Value.ToString("yyyy-MM-dd") : null)"
+               asp-route-toDate="@(Model.Filters.ToDate.HasValue ? Model.Filters.ToDate.Value.ToString("yyyy-MM-dd") : null)"
+               asp-route-search="@Model.Filters.Search"
+               asp-route-page="1"
+               class="group inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-semibold transition @((counter.IsActive ? "border-blue-500 bg-blue-50 text-blue-600" : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-600"))">
+                <span>@counter.Label</span>
+                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-600">@counter.Count</span>
+            </a>
+        }
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form asp-area="Admin" asp-controller="Orders" asp-action="Index" method="get" class="grid grid-cols-1 gap-4 lg:grid-cols-5 lg:items-end">
+            <input type="hidden" name="status" value="@(Model.Filters.Status?.ToString())" />
+            <input type="hidden" name="search" value="@Model.Filters.Search" />
+            <input type="hidden" name="page" value="1" />
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Thanh toán</label>
+                <select name="paymentStatus" class="w-full rounded-2xl border-2 border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                    <option value="">Tất cả</option>
+                    @foreach (WebElectrics.Domain.Enums.PaymentStatus value in Enum.GetValues(typeof(WebElectrics.Domain.Enums.PaymentStatus)))
+                    {
+                        var isSelected = Model.Filters.PaymentStatus == value;
+                        <option value="@value" selected="@(isSelected ? "selected" : null)">@OrdersControllerStatusText.GetPaymentStatusLabel(value)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Phương thức</label>
+                <select name="paymentMethod" class="w-full rounded-2xl border-2 border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                    <option value="">Tất cả</option>
+                    @foreach (WebElectrics.Domain.Enums.PaymentMethod value in Enum.GetValues(typeof(WebElectrics.Domain.Enums.PaymentMethod)))
+                    {
+                        var isSelected = Model.Filters.PaymentMethod == value;
+                        <option value="@value" selected="@(isSelected ? "selected" : null)">@OrdersControllerStatusText.GetPaymentMethodLabel(value)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Từ ngày</label>
+                <input type="date" name="fromDate" value="@Model.Filters.FromDate?.ToString("yyyy-MM-dd")" class="w-full rounded-2xl border-2 border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Đến ngày</label>
+                <input type="date" name="toDate" value="@Model.Filters.ToDate?.ToString("yyyy-MM-dd")" class="w-full rounded-2xl border-2 border-slate-200 px-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-100" />
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="w-full rounded-2xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700">Lọc</button>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50">
+                    <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <th class="px-6 py-3">Đơn hàng</th>
+                        <th class="px-6 py-3">Khách hàng</th>
+                        <th class="px-6 py-3">Sản phẩm</th>
+                        <th class="px-6 py-3">Thanh toán</th>
+                        <th class="px-6 py-3">Trạng thái</th>
+                        <th class="px-6 py-3 text-right">Tổng tiền</th>
+                        <th class="px-6 py-3 text-right">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @if (!Model.Orders.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-slate-400">
+                                Chưa có đơn hàng nào phù hợp với bộ lọc.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Orders)
+                        {
+                            var statusJson = JsonSerializer.Serialize(item.StatusOptions, serializerOptions);
+                            <tr class="hover:bg-slate-50/60">
+                                <td class="px-6 py-4 align-top">
+                                    <div class="font-semibold text-slate-900">#@item.OrderNumber</div>
+                                    <div class="text-xs text-slate-500">@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                                </td>
+                                <td class="px-6 py-4 align-top">
+                                    <div class="font-semibold text-slate-900">@item.CustomerName</div>
+                                    <div class="text-xs text-slate-500">@item.CustomerEmail</div>
+                                </td>
+                                <td class="px-6 py-4 align-top">
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach (var product in item.Products.Take(2))
+                                        {
+                                            <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1">
+                                                <img src="@product.ImageUrl" alt="@product.Name" class="h-8 w-8 rounded-lg object-cover" />
+                                                <div>
+                                                    <p class="text-sm font-medium text-slate-700 line-clamp-1">@product.Name</p>
+                                                    <p class="text-xs text-slate-500">SL: @product.Quantity</p>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (item.Products.Count > 2)
+                                        {
+                                            <span class="rounded-xl bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">+ @(item.Products.Count - 2) sản phẩm</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 align-top">
+                                    <div class="text-sm font-semibold text-slate-700">@item.PaymentMethodLabel</div>
+                                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @item.PaymentStatusBadgeClass">@item.PaymentStatusLabel</span>
+                                </td>
+                                <td class="px-6 py-4 align-top">
+                                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @item.StatusBadgeClass">@item.StatusLabel</span>
+                                </td>
+                                <td class="px-6 py-4 text-right align-top font-semibold text-slate-900">@item.TotalAmount.ToString("N0") đ</td>
+                                <td class="px-6 py-4 text-right align-top">
+                                    <div class="flex flex-col items-end gap-2">
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Detail" asp-route-id="@item.OrderId" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">
+                                            📄 Chi tiết
+                                        </a>
+                                        @if (item.CanChangeStatus)
+                                        {
+                                            <button type="button"
+                                                    class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow hover:bg-blue-700"
+                                                    data-action="open-status-modal"
+                                                    data-order-id="@item.OrderId"
+                                                    data-order-number="@item.OrderNumber"
+                                                    data-current-status="@item.Status"
+                                                    data-status-label="@item.StatusLabel"
+                                                    data-status-options='@Html.Raw(statusJson)'>
+                                                🔄 Đổi trạng thái
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs text-slate-400">Không thể đổi</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Pagination.TotalPages > 1)
+        {
+            <div class="flex items-center justify-between border-t border-slate-200 px-6 py-4 text-sm text-slate-600">
+                <p>Trang @Model.Pagination.CurrentPage / @Model.Pagination.TotalPages</p>
+                <div class="flex items-center gap-2">
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+                       asp-route-page="@(Math.Max(1, Model.Pagination.CurrentPage - 1))"
+                       asp-route-status="@(Model.Filters.Status.HasValue ? Model.Filters.Status.ToString() : null)"
+                       asp-route-paymentStatus="@(Model.Filters.PaymentStatus.HasValue ? Model.Filters.PaymentStatus.ToString() : null)"
+                       asp-route-paymentMethod="@(Model.Filters.PaymentMethod.HasValue ? Model.Filters.PaymentMethod.ToString() : null)"
+                       asp-route-fromDate="@(Model.Filters.FromDate.HasValue ? Model.Filters.FromDate.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-toDate="@(Model.Filters.ToDate.HasValue ? Model.Filters.ToDate.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-search="@Model.Filters.Search"
+                       class="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:border-blue-300 hover:text-blue-600 @(Model.Pagination.HasPreviousPage ? string.Empty : "pointer-events-none opacity-50")">
+                        ← Trước
+                    </a>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+                       asp-route-page="@(Math.Min(Model.Pagination.TotalPages, Model.Pagination.CurrentPage + 1))"
+                       asp-route-status="@(Model.Filters.Status.HasValue ? Model.Filters.Status.ToString() : null)"
+                       asp-route-paymentStatus="@(Model.Filters.PaymentStatus.HasValue ? Model.Filters.PaymentStatus.ToString() : null)"
+                       asp-route-paymentMethod="@(Model.Filters.PaymentMethod.HasValue ? Model.Filters.PaymentMethod.ToString() : null)"
+                       asp-route-fromDate="@(Model.Filters.FromDate.HasValue ? Model.Filters.FromDate.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-toDate="@(Model.Filters.ToDate.HasValue ? Model.Filters.ToDate.Value.ToString("yyyy-MM-dd") : null)"
+                       asp-route-search="@Model.Filters.Search"
+                       class="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:border-blue-300 hover:text-blue-600 @(Model.Pagination.HasNextPage ? string.Empty : "pointer-events-none opacity-50")">
+                        Tiếp →
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@await Html.PartialAsync("_ChangeStatusModal", currentUrl)
+
+@section Scripts {
+    @await Html.PartialAsync("_ChangeStatusModalScripts")
+}
+
+@functions {
+    private static class OrdersControllerStatusText
+    {
+        public static string GetPaymentStatusLabel(WebElectrics.Domain.Enums.PaymentStatus status) => status switch
+        {
+            WebElectrics.Domain.Enums.PaymentStatus.Pending => "Chưa thanh toán",
+            WebElectrics.Domain.Enums.PaymentStatus.Paid => "Đã thanh toán",
+            WebElectrics.Domain.Enums.PaymentStatus.Failed => "Thất bại",
+            WebElectrics.Domain.Enums.PaymentStatus.Refunded => "Đã hoàn tiền",
+            _ => "Không xác định"
+        };
+
+        public static string GetPaymentMethodLabel(WebElectrics.Domain.Enums.PaymentMethod method) => method switch
+        {
+            WebElectrics.Domain.Enums.PaymentMethod.Cod => "COD",
+            WebElectrics.Domain.Enums.PaymentMethod.VnPay => "VNPay",
+            _ => "Khác"
+        };
+    }
+}
+

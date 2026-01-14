@@ -1,0 +1,304 @@
+@model WebElectrics.Models.Admin.Reports.RevenueReportViewModel
+@using System.Globalization
+@using System.Text.Json
+
+@{
+    var culture = new CultureInfo("vi-VN");
+    Func<decimal, string> formatCurrency = value => string.Format(culture, "{0:C0}", value);
+    var chartLabels = JsonSerializer.Serialize(Model.DailyRevenue.Select(p => p.Date.ToString("dd/MM")));
+    var chartValues = JsonSerializer.Serialize(Model.DailyRevenue.Select(p => Math.Round(p.Total, 0)));
+    var statusTotal = Model.OrderStatusDistribution.Sum(x => x.Count);
+}
+
+<div class="space-y-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">Doanh thu 24 giờ qua</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">@formatCurrency(Model.RevenueLast24Hours)</p>
+                </div>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-xl text-blue-600">💰</span>
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">Doanh thu 7 ngày</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">@formatCurrency(Model.RevenueLast7Days)</p>
+                </div>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-xl text-indigo-600">📈</span>
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">Doanh thu tháng này</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">@formatCurrency(Model.RevenueCurrentMonth)</p>
+                </div>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-xl text-emerald-600">🗓️</span>
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-slate-500">Đơn cần xử lý</p>
+                    <p class="mt-2 text-2xl font-semibold text-slate-900">@Model.ProcessingOrdersCount</p>
+                </div>
+                <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-600">📦</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">VNPay thất bại (7 ngày)</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-900">@Model.FailedVnPayPaymentsCount</p>
+            <p class="mt-2 text-xs text-slate-400">Theo trạng thái thanh toán của đơn VNPay</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-slate-500">Khách hàng mới (7 ngày)</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-900">@Model.NewCustomersLast7Days</p>
+            <p class="mt-2 text-xs text-slate-400">Số tài khoản được tạo gần đây</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Doanh thu theo ngày</h2>
+                    <p class="text-sm text-slate-500">Tổng hợp đơn đã thanh toán và hoàn tất trong 14 ngày gần nhất</p>
+                </div>
+                <span class="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-1 text-sm text-blue-600">📊 Chart</span>
+            </div>
+            <div class="px-6 py-6">
+                @if (Model.DailyRevenue.Any())
+                {
+                    <canvas id="revenueChart" class="w-full h-64"></canvas>
+                }
+                else
+                {
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                        Chưa có dữ liệu đơn hàng để hiển thị biểu đồ.
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="px-6 py-5 border-b border-slate-200">
+                <h2 class="text-lg font-semibold text-slate-900">Trạng thái đơn hàng (30 ngày)</h2>
+                <p class="text-sm text-slate-500">Phân bổ trạng thái đơn phát sinh trong 30 ngày gần nhất</p>
+            </div>
+            <div class="px-6 py-6 space-y-4">
+                @if (Model.OrderStatusDistribution.Any())
+                {
+                    foreach (var status in Model.OrderStatusDistribution)
+                    {
+                        var percentValue = statusTotal == 0 ? 0 : Math.Round(status.Count * 100m / statusTotal, 1);
+                        var percentInvariant = percentValue.ToString(CultureInfo.InvariantCulture);
+                        <div>
+                            <div class="flex items-center justify-between text-sm text-slate-600">
+                                <span>@status.Status</span>
+                                <span>@percentValue.ToString("N1", culture)%</span>
+                            </div>
+                            <div class="mt-2 h-2 rounded-full bg-slate-100">
+                                <div class="h-full rounded-full bg-blue-500" style="width:@percentInvariant%"></div>
+                            </div>
+                            <p class="mt-1 text-xs text-slate-400">@status.Count đơn</p>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                        Không có dữ liệu trạng thái trong 30 ngày gần đây.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Đơn hàng mới nhất</h2>
+                    <p class="text-sm text-slate-500">10 đơn gần nhất theo thời gian tạo</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="text-sm font-semibold text-blue-600 hover:text-blue-700 transition">Xem tất cả</a>
+            </div>
+            <div class="px-6 py-6">
+                @if (Model.RecentOrders.Any())
+                {
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-3">Mã đơn</th>
+                                    <th class="px-4 py-3">Khách hàng</th>
+                                    <th class="px-4 py-3">Tổng tiền</th>
+                                    <th class="px-4 py-3">Trạng thái</th>
+                                    <th class="px-4 py-3">Thanh toán</th>
+                                    <th class="px-4 py-3">Thời gian</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr class="hover:bg-slate-50 transition">
+                                        <td class="px-4 py-3 font-semibold text-slate-900">@order.OrderNumber</td>
+                                        <td class="px-4 py-3">@order.CustomerName</td>
+                                        <td class="px-4 py-3 font-semibold text-slate-900">@formatCurrency(order.TotalAmount)</td>
+                                        <td class="px-4 py-3">@order.OrderStatus</td>
+                                        <td class="px-4 py-3">@order.PaymentStatus</td>
+                                        <td class="px-4 py-3 text-xs text-slate-500">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                        Chưa có đơn hàng nào được tạo.
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="space-y-6">
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="px-6 py-5 border-b border-slate-200">
+                    <h2 class="text-lg font-semibold text-slate-900">Đánh giá mới</h2>
+                    <p class="text-sm text-slate-500">5 đánh giá gần nhất từ khách hàng</p>
+                </div>
+                <div class="px-6 py-6 space-y-4">
+                    @if (Model.RecentReviews.Any())
+                    {
+                        @foreach (var review in Model.RecentReviews)
+                        {
+                            <article class="rounded-xl border border-slate-200 p-4">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-semibold text-slate-900">@review.CustomerName</span>
+                                    <span class="text-amber-500">⭐ @review.Rating.ToString("0.0", culture)</span>
+                                </div>
+                                <p class="mt-1 text-xs text-slate-400">@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                                <p class="mt-3 text-sm text-slate-600">@review.ContentPreview</p>
+                                <p class="mt-2 text-xs text-blue-600 font-medium">@review.ProductName</p>
+                            </article>
+                        }
+                    }
+                    else
+                    {
+                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                            Chưa có đánh giá mới.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="px-6 py-5 border-b border-slate-200">
+                    <h2 class="text-lg font-semibold text-slate-900">Ticket hỗ trợ mở</h2>
+                    <p class="text-sm text-slate-500">Theo dõi các yêu cầu cần xử lý</p>
+                </div>
+                <div class="px-6 py-6 space-y-4">
+                    @if (Model.OpenTickets.Any())
+                    {
+                        @foreach (var ticket in Model.OpenTickets)
+                        {
+                            <div class="rounded-xl border border-slate-200 p-4">
+                                <div class="flex items-center justify-between text-sm font-semibold text-slate-900">
+                                    <span>@ticket.Subject</span>
+                                    <span class="text-blue-600">@ticket.Status</span>
+                                </div>
+                                <div class="mt-2 text-xs text-slate-400">
+                                    <span>Mã đơn: @ticket.OrderNumber</span>
+                                    <span class="ml-2">|</span>
+                                    <span class="ml-2">@ticket.TicketType</span>
+                                </div>
+                                <div class="mt-1 text-xs text-slate-400">@ticket.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-400">
+                            Không có ticket hỗ trợ mở.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            const labels = @Html.Raw(chartLabels);
+            const values = @Html.Raw(chartValues);
+            const canvas = document.getElementById('revenueChart');
+
+            if (!canvas || !labels || labels.length === 0) {
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: values,
+                        borderColor: '#2563eb',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value) + ' ₫';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const value = context.parsed.y || 0;
+                                    return ' ' + new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

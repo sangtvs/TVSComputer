@@ -1,0 +1,139 @@
+@model WebElectrics.Models.Admin.Reviews.AdminReviewDetailViewModel
+@using WebElectrics.Models.Admin.Reviews
+
+@{
+    var returnUrl = Url.Action("Detail", "Reviews", new { area = "Admin", id = Model.ReviewId });
+}
+
+<section class="space-y-6">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <nav class="text-xs text-slate-400 mb-2">
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="hover:text-blue-600">Đánh giá</a>
+                <span class="mx-2">/</span>
+                <span class="text-slate-600 font-semibold">Chi tiết</span>
+            </nav>
+            <h1 class="text-2xl font-semibold text-slate-900">@Model.Title</h1>
+            <p class="text-sm text-slate-500">Sản phẩm: <span class="font-semibold text-slate-700">@Model.ProductName</span> • Rating: <span class="font-semibold text-amber-600">@Model.Rating.ToString("0.0")</span></p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-600">← Về danh sách</a>
+            @if (Model.IsFlagged)
+            {
+                <form asp-area="Admin" asp-controller="Reviews" asp-action="Unflag" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ReviewId" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-emerald-700">Bỏ gắn cờ</button>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-rose-700" data-open-flag data-review-id="@Model.ReviewId" data-review-title="@Model.Title">Gắn cờ đánh giá</button>
+            }
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">@errorMessage</div>
+    }
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div class="xl:col-span-2 space-y-6">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Thông tin đánh giá</h2>
+                <dl class="mt-4 space-y-4 text-sm text-slate-700">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tiêu đề</dt>
+                            <dd class="mt-1 text-sm text-slate-800">@Model.Title</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Điểm đánh giá</dt>
+                            <dd class="mt-1 text-sm font-semibold text-amber-600">@Model.Rating.ToString("0.0")</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ngày tạo</dt>
+                            <dd class="mt-1 text-sm text-slate-800">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cập nhật</dt>
+                            <dd class="mt-1 text-sm text-slate-800">@(Model.UpdatedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")</dd>
+                        </div>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Nội dung</dt>
+                        <dd class="mt-2 whitespace-pre-line rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">@Model.Content</dd>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.IsVisible ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600")">@(Model.IsVisible ? "Hiển thị" : "Đang ẩn")</span>
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold @(Model.IsVerifiedPurchase ? "bg-blue-100 text-blue-600" : "bg-slate-100 text-slate-500")">@(Model.IsVerifiedPurchase ? "Đã mua hàng" : "Chưa xác minh")</span>
+                        @if (Model.IsFlagged)
+                        {
+                            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-amber-100 text-amber-700">Đã gắn cờ</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.FlagReason))
+                    {
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Lý do gắn cờ</dt>
+                            <dd class="mt-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">@Model.FlagReason</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+
+                   </div>
+        <div class="space-y-6">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-slate-900">Thông tin khách hàng</h2>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Khách hàng</dt>
+                        <dd class="text-right font-semibold text-slate-800">@Model.CustomerName</dd>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Email</dt>
+                        <dd class="text-right font-semibold text-slate-800">@Model.CustomerEmail</dd>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <dt class="text-slate-500">Số điện thoại</dt>
+                        <dd class="text-right font-semibold text-slate-800">@(string.IsNullOrWhiteSpace(Model.CustomerPhone) ? "—" : Model.CustomerPhone)</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-slate-900">Hành động nhanh</h2>
+                    <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Moderation</span>
+                </div>
+                <form asp-area="Admin" asp-controller="Reviews" asp-action="ToggleVisibility" method="post" class="space-y-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ReviewId" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" class="w-full rounded-2xl border px-4 py-2 text-sm font-semibold transition @(Model.IsVisible ? "border-amber-200 text-amber-600 hover:bg-amber-500 hover:text-white" : "border-emerald-200 text-emerald-600 hover:bg-emerald-500 hover:text-white")">
+                        @(Model.IsVisible ? "Ẩn đánh giá" : "Hiển thị đánh giá")
+                    </button>
+                </form>
+                <form asp-area="Admin" asp-controller="Reviews" asp-action="Delete" method="post" class="space-y-3" onsubmit="return confirm('Bạn chắc chắn muốn xóa đánh giá này?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.ReviewId" />
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Reviews", new { area = "Admin" })" />
+                    <button type="submit" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-600 hover:text-white">Xóa đánh giá</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@await Html.PartialAsync("_FlagModal", new AdminReviewFlagInputModel())
+
+@section Scripts {
+    @await Html.PartialAsync("_FlagModalScripts", new { returnUrl })
+}

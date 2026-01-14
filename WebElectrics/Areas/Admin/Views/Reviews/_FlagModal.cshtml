@@ -1,0 +1,32 @@
+@model WebElectrics.Models.Admin.Reviews.AdminReviewFlagInputModel
+
+<div id="reviewFlagModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 py-6">
+    <div class="w-full max-w-lg rounded-3xl bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <div>
+                <h3 class="text-lg font-semibold text-slate-900">Gắn cờ đánh giá</h3>
+                <p class="mt-1 text-sm text-slate-500">Thông báo cho khách hàng lý do đánh giá bị gắn cờ.</p>
+            </div>
+            <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" data-close-flag>
+                ✕
+            </button>
+        </div>
+        <form asp-area="Admin" asp-controller="Reviews" asp-action="Flag" method="post" class="px-6 py-6 space-y-5" id="reviewFlagForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="flagReviewId" />
+            <input type="hidden" name="returnUrl" id="flagReturnUrl" />
+            <div>
+                <label asp-for="FlagReason" class="block text-sm font-semibold text-slate-700">Lý do gắn cờ</label>
+                <textarea asp-for="FlagReason" rows="4" class="mt-1 w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm focus:border-rose-500 focus:ring-rose-100"></textarea>
+                <span asp-validation-for="FlagReason" class="text-xs text-rose-600"></span>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                Đánh giá sẽ được đánh dấu vi phạm và email cảnh báo sẽ gửi tới khách hàng.
+            </div>
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50" data-close-flag>Hủy</button>
+                <button type="submit" class="rounded-2xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-rose-700">Gắn cờ</button>
+            </div>
+        </form>
+    </div>
+</div>

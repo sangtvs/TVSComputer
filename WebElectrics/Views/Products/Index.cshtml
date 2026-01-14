@@ -1,0 +1,316 @@
+@model WebElectrics.Models.Products.ProductListPageViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.CurrentCategoryName)
+        ? $"{Model.CurrentCategoryName} | Sản phẩm"
+        : "Sản phẩm";
+
+    var sortOptions = ViewBag.SortOptions as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+    var currencyCulture = CultureInfo.GetCultureInfo("en-US");
+    var minPriceRaw = Model.Filter.MinPrice.HasValue
+        ? Model.Filter.MinPrice.Value.ToString("0", CultureInfo.InvariantCulture)
+        : string.Empty;
+    var maxPriceRaw = Model.Filter.MaxPrice.HasValue
+        ? Model.Filter.MaxPrice.Value.ToString("0", CultureInfo.InvariantCulture)
+        : string.Empty;
+    var minPriceDisplay = Model.Filter.MinPrice.HasValue
+        ? Model.Filter.MinPrice.Value.ToString("N0", currencyCulture)
+        : string.Empty;
+    var maxPriceDisplay = Model.Filter.MaxPrice.HasValue
+        ? Model.Filter.MaxPrice.Value.ToString("N0", currencyCulture)
+        : string.Empty;
+}
+
+<section class="bg-gradient-to-b from-white via-blue-50/20 to-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <aside class="lg:w-72 flex-shrink-0">
+                <div class="bg-white rounded-3xl shadow-xl border border-blue-50 p-6 sticky top-28">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900 uppercase tracking-wide">Bộ lọc</h2>
+                        <a asp-action="Index" class="text-sm text-blue-600 font-semibold hover:underline">Xóa lọc</a>
+                    </div>
+
+                    <form method="get" class="space-y-6">
+                        <input type="hidden" name="sortOrder" value="@Model.Filter.SortOrder" />
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 uppercase tracking-wider mb-2">Tìm kiếm</label>
+                            <div class="relative">
+                                <input type="text" name="search" value="@Model.Filter.Search" class="w-full rounded-2xl border-2 border-gray-200 bg-white px-4 py-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" placeholder="Tên, SKU..." />
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.1-5.4a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <p class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Danh mục</p>
+                            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <label class="flex items-center gap-3 text-sm text-gray-600">
+                                        <input type="radio" name="categorySlug" value="@category.Slug" class="rounded text-blue-600 focus:ring-blue-500"
+                                               @(category.IsActive ? "checked" : null) />
+                                        <span class="flex-1">@category.Name</span>
+                                        <span class="text-gray-400 text-xs">@category.ProductCount</span>
+                                    </label>
+                                }
+                                <label class="flex items-center gap-3 text-sm text-gray-600">
+                                    <input type="radio" name="categorySlug" value="" class="rounded text-blue-600 focus:ring-blue-500" @(string.IsNullOrEmpty(Model.Filter.CategorySlug) ? "checked" : null) />
+                                    <span class="flex-1">Tất cả</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <p class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Thương hiệu</p>
+                            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                @foreach (var brand in Model.Brands)
+                                {
+                                    <label class="flex items-center gap-3 text-sm text-gray-600">
+                                        <input type="radio" name="brandSlug" value="@brand.Slug" class="rounded text-blue-600 focus:ring-blue-500"
+                                               @(brand.IsActive ? "checked" : null) />
+                                        <span class="flex-1">@brand.Name</span>
+                                        <span class="text-gray-400 text-xs">@brand.ProductCount</span>
+                                    </label>
+                                }
+                                <label class="flex items-center gap-3 text-sm text-gray-600">
+                                    <input type="radio" name="brandSlug" value="" class="rounded text-blue-600 focus:ring-blue-500" @(string.IsNullOrEmpty(Model.Filter.BrandSlug) ? "checked" : null) />
+                                    <span class="flex-1">Tất cả</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <p class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Khoảng giá</p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <span class="text-xs text-gray-400 uppercase">Từ</span>
+                                    <input type="text"
+                                           inputmode="numeric"
+                                           data-price-input
+                                           data-target="minPrice"
+                                           value="@minPriceDisplay"
+                                           class="w-full rounded-xl border-2 border-gray-200 px-3 py-2 focus:border-blue-500 focus:ring-blue-100"
+                                           placeholder="0" />
+                                    <input type="hidden" name="minPrice" value="@minPriceRaw" />
+                                </div>
+                                <div>
+                                    <span class="text-xs text-gray-400 uppercase">Đến</span>
+                                    <input type="text"
+                                           inputmode="numeric"
+                                           data-price-input
+                                           data-target="maxPrice"
+                                           value="@maxPriceDisplay"
+                                           class="w-full rounded-xl border-2 border-gray-200 px-3 py-2 focus:border-blue-500 focus:ring-blue-100"
+                                           placeholder="10,000,000" />
+                                    <input type="hidden" name="maxPrice" value="@maxPriceRaw" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <p class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Tình trạng</p>
+                            <div class="space-y-2">
+                                @foreach (var option in Model.AvailabilityOptions)
+                                {
+                                    <label class="flex items-center gap-3 text-sm text-gray-600">
+                                        <input type="radio" name="availability" value="@option.Status" class="rounded text-blue-600 focus:ring-blue-500" @(option.IsActive ? "checked" : null) />
+                                        <span>@option.Label</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-2xl shadow-lg transition">
+                            Áp dụng bộ lọc
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <div class="flex-1">
+                <div class="flex flex-col gap-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">
+                                @if (!string.IsNullOrWhiteSpace(Model.CurrentCategoryName))
+                                {
+                                    <text>@Model.CurrentCategoryName</text>
+                                }
+                                else
+                                {
+                                    <text>Tất cả sản phẩm</text>
+                                }
+                            </h1>
+                            <p class="text-sm text-gray-500 mt-1">
+                                Hiển thị @Model.StartItem - @Model.EndItem trong @Model.TotalItems sản phẩm
+                            </p>
+                        </div>
+
+                        <form method="get" class="flex items-center gap-3">
+                            <input type="hidden" name="search" value="@Model.Filter.Search" />
+                            <input type="hidden" name="categorySlug" value="@Model.Filter.CategorySlug" />
+                            <input type="hidden" name="brandSlug" value="@Model.Filter.BrandSlug" />
+                            <input type="hidden" name="minPrice" value="@Model.Filter.MinPrice" />
+                            <input type="hidden" name="maxPrice" value="@Model.Filter.MaxPrice" />
+                            <input type="hidden" name="availability" value="@Model.Filter.Availability" />
+                            <input type="hidden" name="page" value="@Model.Filter.Page" />
+
+                            <label class="text-sm text-gray-500">Sắp xếp:</label>
+                            <select name="sortOrder" onchange="this.form.submit()" class="rounded-xl border-2 border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-100">
+                                @foreach (var option in sortOptions)
+                                {
+                                    if (option.Key == Model.Filter.SortOrder)
+                                    {
+                                        <option value="@option.Key" selected="selected">@option.Value</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@option.Key">@option.Value</option>
+                                    }
+                                }
+                            </select>
+                        </form>
+                    </div>
+
+                    @if (Model.AppliedFilters.Any())
+                    {
+                        <div class="flex flex-wrap items-center gap-2">
+                            @foreach (var item in Model.AppliedFilters)
+                            {
+                                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-sm">
+                                    @item
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (!Model.Products.Any())
+                {
+                    <div class="bg-white border border-blue-100 rounded-3xl p-12 text-center shadow-inner">
+                        <div class="text-5xl mb-4">🔍</div>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Không tìm thấy sản phẩm phù hợp</h2>
+                        <p class="text-gray-500 mb-6">Hãy thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác.</p>
+                        <a asp-action="Index" class="inline-flex items-center px-5 py-2 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                            Bỏ bộ lọc
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        @foreach (var product in Model.Products)
+                        {
+                            @await Html.PartialAsync("_ProductCard", product)
+                        }
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="mt-10 flex justify-center">
+                            @{
+                                var prevDisabled = Model.Filter.Page <= 1;
+                                var nextDisabled = Model.Filter.Page >= Model.TotalPages;
+
+                                string BuildPageUrl(int pageNumber)
+                                {
+                                    return Url.Action("Index", new
+                                    {
+                                        search = Model.Filter.Search,
+                                        categorySlug = Model.Filter.CategorySlug,
+                                        brandSlug = Model.Filter.BrandSlug,
+                                        minPrice = Model.Filter.MinPrice,
+                                        maxPrice = Model.Filter.MaxPrice,
+                                        availability = Model.Filter.Availability,
+                                        sortOrder = Model.Filter.SortOrder,
+                                        page = pageNumber
+                                    }) ?? "#";
+                                }
+                            }
+                            <nav class="inline-flex items-center border border-blue-100 rounded-full overflow-hidden shadow-sm bg-white">
+                                <a href="@BuildPageUrl(Model.Filter.Page - 1)"
+                                   class="px-4 py-2 text-sm font-semibold transition @(!prevDisabled ? "text-blue-600 hover:bg-blue-50" : "text-gray-300 cursor-not-allowed pointer-events-none")">
+                                    Trước
+                                </a>
+
+                                @for (var page = 1; page <= Model.TotalPages; page++)
+                                {
+                                    var isActive = page == Model.Filter.Page;
+                                    <a href="@BuildPageUrl(page)"
+                                       class="px-4 py-2 text-sm font-semibold transition @(isActive ? "bg-blue-600 text-white" : "text-gray-600 hover:bg-blue-50")">
+                                        @(page)
+                                    </a>
+                                }
+
+                                <a href="@BuildPageUrl(Model.Filter.Page + 1)"
+                                   class="px-4 py-2 text-sm font-semibold transition @(!nextDisabled ? "text-blue-600 hover:bg-blue-50" : "text-gray-300 cursor-not-allowed pointer-events-none")">
+                                    Tiếp
+                                </a>
+                            </nav>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts
+{
+    <script>
+        (function () {
+            const formatter = new Intl.NumberFormat('en-US');
+
+            document.querySelectorAll('[data-price-input]').forEach((input) => {
+                const targetField = input.dataset.target;
+                if (!targetField) {
+                    return;
+                }
+
+                const hiddenField = input.form?.querySelector(`input[type="hidden"][name="${targetField}"]`);
+                if (!hiddenField) {
+                    return;
+                }
+
+                const syncDisplay = (rawValue) => {
+                    if (!rawValue) {
+                        hiddenField.value = '';
+                        input.value = '';
+                        return;
+                    }
+
+                    const numericValue = rawValue.replace(/\D/g, '');
+                    hiddenField.value = numericValue;
+                    input.value = numericValue ? formatter.format(Number(numericValue)) : '';
+                };
+
+                // Initial render
+                syncDisplay(hiddenField.value);
+
+                input.addEventListener('input', (event) => {
+                    syncDisplay(event.target.value);
+                });
+
+                input.addEventListener('blur', () => {
+                    syncDisplay(input.value);
+                });
+
+                input.addEventListener('focus', () => {
+                    setTimeout(() => {
+                        input.setSelectionRange(input.value.length, input.value.length);
+                    }, 0);
+                });
+
+                input.form?.addEventListener('reset', () => {
+                    hiddenField.value = '';
+                    input.value = '';
+                });
+            });
+        })();
+    </script>
+}

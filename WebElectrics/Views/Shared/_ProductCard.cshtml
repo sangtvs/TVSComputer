@@ -1,0 +1,79 @@
+@model WebElectrics.Models.Products.ProductCardViewModel
+
+@{
+    var showAddToCart = (ViewData["ShowAddToCart"] as bool?) ?? true;
+
+    string GetBadgeClass(string key) => key switch
+    {
+        "success" => "bg-green-100 text-green-700",
+        "warning" => "bg-yellow-100 text-yellow-700",
+        "danger" => "bg-red-100 text-red-700",
+        "info" => "bg-blue-100 text-blue-700",
+        _ => "bg-gray-100 text-gray-600"
+    };
+}
+
+<div class="group bg-white border border-blue-100 rounded-[30px] shadow-md hover:shadow-xl transition-transform hover:-translate-y-1 overflow-hidden h-full flex flex-col">
+    <a asp-controller="Products" asp-action="Detail" asp-route-slug="@Model.Slug" class="block relative">
+        <img src="@Model.ThumbnailUrl" alt="@Model.Name" class="w-full aspect-square object-cover bg-blue-50" loading="lazy" onerror="this.onerror=null;this.src='/uploads/products/placeholder.svg';" />
+        @if (Model.DiscountPercent.HasValue && Model.DiscountPercent > 0)
+        {
+            <span class="absolute top-3 left-3 bg-red-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                -@Math.Round(Model.DiscountPercent.Value)% 
+            </span>
+        }
+        <div class="absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full @GetBadgeClass(Model.AvailabilityColor)">
+            @Model.AvailabilityBadge
+        </div>
+    </a>
+    <div class="flex-1 flex flex-col p-6">
+        <div class="flex-1 flex flex-col space-y-4">
+            <div class="flex items-center gap-2 text-xs text-gray-400 uppercase tracking-wider leading-relaxed">
+                <span>@Model.BrandName</span>
+                <span>•</span>
+                <span>@Model.CategoryName</span>
+            </div>
+            <a asp-controller="Products" asp-action="Detail" asp-route-slug="@Model.Slug" class="block text-base font-semibold text-gray-900 line-clamp-2 group-hover:text-blue-600 transition min-h-[48px]">
+                @Model.Name
+            </a>
+        </div>
+        <div class="mt-auto space-y-4 pt-4">
+            <div class="space-y-1 min-h-[52px]">
+                <div class="text-sm text-gray-400 line-through min-h-[20px]">
+                    @if (Model.PriceOriginal > Model.PriceSell)
+                    {
+                        @Model.PriceOriginal.ToString("N0")<text>₫</text>
+                    }
+                    else
+                    {
+                        <span class="opacity-0">@Model.PriceSell.ToString("N0")<text>₫</text></span>
+                    }
+                </div>
+                <div class="text-2xl font-bold text-red-600">@Model.PriceSell.ToString("N0")₫</div>
+            </div>
+            <div class="flex items-center gap-2 text-sm text-yellow-500 min-h-[24px]">
+                <span>⭐ @Model.AverageRating.ToString("0.0")</span>
+                <span class="text-gray-400">(@Model.TotalReviews)</span>
+            </div>
+            @if (showAddToCart)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="pt-1">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.ProductId" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="w-full bg-blue-50 text-blue-600 font-semibold py-3 rounded-2xl group-hover:bg-blue-600 group-hover:text-white transition">
+                        Thêm vào giỏ
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Products" asp-action="Detail" asp-route-slug="@Model.Slug" class="block w-full text-center border border-blue-200 text-blue-600 font-semibold py-3 rounded-2xl hover:bg-blue-50 transition">
+                    Xem chi tiết
+                </a>
+            }
+        </div>
+    </div>
+</div>
+

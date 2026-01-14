@@ -1,0 +1,342 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="vi" class="h-full scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TVS Admin Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    boxShadow: {
+                        mega: '0 25px 50px -12px rgba(37, 99, 235, 0.25)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flowbite@2.4.1/dist/flowbite.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body class="h-full bg-slate-100 font-inter text-gray-900 antialiased">
+@{
+    var avatarUrl = "/uploads/avatars/default-avatar.svg";
+    var displayName = User.Identity?.Name ?? "Quản trị viên";
+    var displayEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? displayName;
+
+    if (User.Identity?.IsAuthenticated ?? false)
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        if (currentUser != null)
+        {
+            if (!string.IsNullOrWhiteSpace(currentUser.FullName))
+            {
+                displayName = currentUser.FullName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(currentUser.Email))
+            {
+                displayEmail = currentUser.Email;
+            }
+
+            if (!string.IsNullOrWhiteSpace(currentUser.AvatarUrl))
+            {
+                avatarUrl = currentUser.AvatarUrl;
+            }
+        }
+    }
+}
+    <div class="min-h-screen flex bg-slate-100">
+        <!-- Sidebar -->
+        <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-gray-200 transform transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 shadow-xl">
+            <div class="h-full flex flex-col">
+                <div class="px-6 pt-8 pb-6 border-b border-slate-800">
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="flex items-center gap-3">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-300 text-2xl shadow-inner">🛡️</div>
+                        <div>
+                            <div class="text-lg font-semibold text-white">TVS Admin</div>
+                            <div class="text-sm text-slate-400">Control Center</div>
+                        </div>
+                    </a>
+                </div>
+                <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 mb-3">Tổng quan</p>
+                        <ul class="space-y-1 text-sm">
+                            <li>
+                                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">📊</span>
+                                    <span class="font-medium">Dashboard</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 mb-3">Quản lý cửa hàng</p>
+                        <ul class="space-y-1 text-sm">
+                            <li>
+                                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">📦</span>
+                                    <span class="font-medium">Sản phẩm</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🗂️</span>
+                                    <span class="font-medium">Danh mục</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Brands" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🏷️</span>
+                                    <span class="font-medium">Thương hiệu</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🛒</span>
+                                    <span class="font-medium">Đơn hàng</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Promotions" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🎁</span>
+                                    <span class="font-medium">Khuyến mãi</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 mb-3">Khách hàng &amp; hỗ trợ</p>
+                        <ul class="space-y-1 text-sm">
+                            <li>
+                                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">👥</span>
+                                    <span class="font-medium">Khách hàng</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">⭐</span>
+                                    <span class="font-medium">Đánh giá</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Support" asp-action="Index" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">💬</span>
+                                    <span class="font-medium">Ticket hỗ trợ</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 mb-3">Báo cáo</p>
+                        <ul class="space-y-1 text-sm">
+                            <li>
+                                <a asp-area="Admin" asp-controller="Reports" asp-action="Revenue" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">📈</span>
+                                    <span class="font-medium">Doanh thu</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Reports" asp-action="Products" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🧾</span>
+                                    <span class="font-medium">Hiệu suất sản phẩm</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-area="Admin" asp-controller="Reports" asp-action="Customers" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-600/20 hover:text-white transition">
+                                    <span class="text-lg">🧑‍🤝‍🧑</span>
+                                    <span class="font-medium">Hành vi khách hàng</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+                <div class="px-6 py-5 border-t border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full border border-blue-400 overflow-hidden">
+                            <img src="@avatarUrl" alt="Avatar" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/avatars/default-avatar.svg';" />
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold text-white">@displayName</div>
+                            <div class="text-xs text-slate-400 truncate">@displayEmail</div>
+                        </div>
+                    </div>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="mt-4">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-red-400 bg-red-500/10 rounded-xl hover:bg-red-500/20 transition">
+                            <span>🚪</span> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <div class="flex-1 lg:pl-72 flex flex-col min-h-screen">
+            <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+                <div class="px-4 sm:px-6 lg:px-10 py-4 flex items-center gap-4">
+                    <button type="button" id="adminSidebarToggle" aria-controls="adminSidebar" class="inline-flex lg:hidden items-center justify-center w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                        ☰
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 text-sm text-slate-500">
+                        <a asp-area="" asp-controller="Home" asp-action="Index" class="text-slate-400 hover:text-blue-600 transition">Trang chủ</a>
+                        <span>/</span>
+                        <span class="text-slate-700 font-medium">@ViewData["Breadcrumb"] ?? "Bảng điều khiển"</span>
+                    </div>
+                    <div class="flex-1 flex items-center gap-4 justify-end">
+                        <form method="get" asp-area="Admin" asp-controller="Search" asp-action="Index" class="hidden md:flex items-center w-full max-w-sm">
+                            <div class="relative w-full">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m1.1-5.4a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+                                    </svg>
+                                </span>
+                                <input type="text" name="keyword" placeholder="Tìm kiếm đơn hàng, sản phẩm, khách hàng..." class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" />
+                            </div>
+                        </form>
+                        <button class="relative inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 transition">
+                            🔔
+                            <span class="absolute top-2 right-2 inline-flex w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        </button>
+                        <div class="relative">
+                            <button class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:border-blue-200 hover:text-blue-600 transition" data-dropdown-toggle="adminProfileDropdown">
+                                <span class="w-9 h-9 rounded-full border border-blue-200 overflow-hidden">
+                                    <img src="@avatarUrl" alt="Avatar" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/avatars/default-avatar.svg';" />
+                                </span>
+                                <span class="hidden md:flex flex-col text-left leading-tight">
+                                    <span class="text-xs text-slate-400 uppercase tracking-wide">Xin chào</span>
+                                    <span>@displayName</span>
+                                </span>
+                                <span class="text-lg text-slate-400 hidden md:block">▾</span>
+                            </button>
+                            <div id="adminProfileDropdown" class="hidden z-40 w-64 bg-white rounded-2xl shadow-2xl border border-slate-100 divide-y divide-slate-100">
+                                <div class="px-4 py-4 flex items-center gap-3">
+                                    <span class="w-12 h-12 rounded-full border border-blue-200 overflow-hidden">
+                                        <img src="@avatarUrl" alt="Avatar" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='/uploads/avatars/default-avatar.svg';" />
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-semibold text-slate-800">@displayName</div>
+                                        <div class="text-xs text-slate-500 truncate">@displayEmail</div>
+                                    </div>
+                                </div>
+                                <div class="py-1 text-sm text-slate-600">
+                                    <a asp-area="" asp-controller="Account" asp-action="AdminProfile" class="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 hover:text-blue-600 transition">
+                                        <span>👤</span> Hồ sơ cá nhân
+                                    </a>
+                                </div>
+                                <div class="py-2">
+                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition">
+                                            <span>🚪</span> Đăng xuất
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 px-4 sm:px-6 lg:px-10 py-8">
+                @RenderBody()
+            </main>
+
+            <footer class="bg-white border-t border-slate-200 px-4 sm:px-6 lg:px-10 py-5">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+                    <p>© @DateTime.UtcNow.Year TVS Computer Admin Console.</p>
+                    <div class="flex items-center gap-3">
+                        <a asp-area="Admin" asp-controller="Reports" asp-action="Revenue" class="hover:text-blue-600 transition">Báo cáo doanh thu</a>
+                        <a asp-controller="Support" asp-action="Index" class="hover:text-blue-600 transition">Hỗ trợ</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.4.1/dist/flowbite.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggleBtn = document.getElementById('adminSidebarToggle');
+            const overlayId = 'admin-sidebar-overlay';
+
+            if (!sidebar || !toggleBtn) {
+                return;
+            }
+
+            const closeSidebar = () => {
+                sidebar.classList.add('-translate-x-full');
+                const overlay = document.getElementById(overlayId);
+                overlay?.remove();
+                document.body.classList.remove('overflow-hidden');
+            };
+
+            const openSidebar = () => {
+                sidebar.classList.remove('-translate-x-full');
+                if (!document.getElementById(overlayId)) {
+                    const overlay = document.createElement('div');
+                    overlay.id = overlayId;
+                    overlay.className = 'fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden';
+                    overlay.addEventListener('click', closeSidebar);
+                    document.body.appendChild(overlay);
+                    document.body.classList.add('overflow-hidden');
+                }
+            };
+
+            toggleBtn.addEventListener('click', () => {
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    openSidebar();
+                } else {
+                    closeSidebar();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    const overlay = document.getElementById(overlayId);
+                    overlay?.remove();
+                    sidebar.classList.remove('-translate-x-full');
+                    document.body.classList.remove('overflow-hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            });
+        })();
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+

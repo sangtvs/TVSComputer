@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<section class="min-h-screen bg-gradient-to-b from-white to-yellow-50 py-20">
+    <div class="container mx-auto px-4">
+        <div class="max-w-2xl mx-auto bg-white border border-yellow-100 rounded-3xl shadow-xl p-10 text-center">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-yellow-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01M9.172 9l-3.586 3.586a2 2 0 000 2.828l3.586 3.586m5.656 0l3.586-3.586a2 2 0 000-2.828L14.828 9m-5.656 0L12 5.172 15.828 9" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">Bạn không có quyền truy cập</h1>
+            <p class="text-gray-600 leading-relaxed mb-6">
+                Có vẻ bạn không có quyền truy cập vào trang này. Vui lòng kiểm tra lại hoặc liên hệ với quản trị viên nếu đây là lỗi.
+            </p>
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                Quay về trang chủ
+            </a>
+        </div>
+    </div>
+</section>
+

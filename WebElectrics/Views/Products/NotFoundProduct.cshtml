@@ -1,0 +1,23 @@
+@model string
+@{
+    ViewData["Title"] = "Không tìm thấy sản phẩm";
+}
+
+<section class="min-h-[60vh] bg-gradient-to-b from-white via-blue-50/40 to-white flex items-center">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 py-16">
+        <div class="text-6xl">🧐</div>
+        <h1 class="text-3xl font-bold text-gray-900">Rất tiếc, sản phẩm không tồn tại</h1>
+        <p class="text-gray-500">
+            Chúng tôi không tìm thấy sản phẩm với mã <strong>@Model</strong>. Có thể sản phẩm đã được cập nhật hoặc không còn kinh doanh.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+            <a asp-controller="Products" asp-action="Index" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                Quay lại danh sách sản phẩm
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl border border-blue-200 text-blue-600 font-semibold hover:bg-blue-50 transition">
+                Về trang chủ
+            </a>
+        </div>
+    </div>
+</section>
+
